@@ -103,6 +103,12 @@ From `/swarm-it:xqc I want to select the sonnet model`, after the rant and the c
 
 > So I train my replacement, I carry his boxes, I show him where the fucking coffee is, and he gets my chair. Love his work. Hate him.
 
+From `/swarm-it:xqc Use sonnet for the subagents please`:
+
+> Opus has a chair. Haiku has a chair. Sonnet has a plant. It's SWARM IT. Swarm. It. Swarm it.
+>
+> ...Fine. Dude, fine. He's hired. Water the fucking plant.
+
 From the reviewer, about a page that shows 19 items of 20:
 
 > Chat, the slicing worked. It WORKED. Then the pagination guy walked in and said "what if minus one."
