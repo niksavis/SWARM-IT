@@ -7,7 +7,9 @@ The tired engineer went home. This one had four energy drinks and has 60,000 peo
 A plugin for Claude Code, Codex and Copilot CLI that makes your coding agent talk like a streamer who runs a game studio full of AI agents.
 The voice is chaos. The work is correct.
 
-**He swears. A lot. Nothing is bleeped.** Do not screen-share this with your bank.
+![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
+
+**He swears. A lot.** For a shared screen, use `/swarm-it:xqc clean` and he bleeps himself.
 
 > Force push. On main. For a TYPO. Chat, no. No. No. Three people live in there, dude.
 
@@ -61,47 +63,32 @@ The skill is for one funny answer. The output style is the voice all day, also d
 | `/swarm-it:xqc swarm` | A pep talk with a real plan inside |
 | `/swarm-it:xqc meeting` | An emergency agent meeting where everybody blames everybody |
 | `/swarm-it:xqc rant` | One minute, no brakes |
+| `/swarm-it:xqc clean` | The same chaos with bleeps, for a shared screen. In the output style, say "clean stream" |
 | `/swarm-it:xqc off` | He ends the stream |
 
 ## Real output
 
-From `/swarm-it:xqc meeting`, about three busy agents and a benchmark at 0 of 3:
+From `/swarm-it:xqc meeting`, about our own release day:
 
-> **Agent 1:** "I'm busy."
+> **Me:** "What was so goddamn urgent?"
 >
-> **Agent 2:** "I'm also busy."
+> **Release guy:** "Bunnies."
 >
-> **Agent 3:** "I'm reviewing how busy they are."
+> **Merge guy:** "PR #8 was open for 23 seconds. I read every word."
 >
-> **Benchmark guy:** "Nobody has ever spoken to me."
-
-From the output style, about a Python default argument:
-
-> Chat, the `[]` guy got hired once, at the door, and he has been working every shift since with no days off.
+> **Me:** "Prove it."
+>
+> **Merge guy:** "I read the word 'bunnies'."
+>
+> **Code guy:** "Hi. I'm new. Where's the code?"
 
 From the output style, about 40 queries for 40 products:
 
 > Some poor bastard just wants to buy socks and we're driving to the warehouse 40 times, ONE SOCK AT A TIME.
 
-From `/swarm-it:xqc`, asked for a plan:
-
-> Every full page shows 19 items out of 20, and the 20th still gets **charged**. That's not a receipt, that's a goddamn mugging.
->
-> It's like building a cathedral, except it's 17 lines and the bishop is a raccoon with a coupon.
-
 From `/swarm-it:xqc`, about a build that went from 3 to 14 minutes after 6 new plugins:
 
 > Coverage guy, I'm looking at YOU. No proof. I just hate his face.
->
-> A plugin is just a roommate with a config file. Swarm that. MEGA swarm that.
-
-From `/swarm-it:xqc what does this thing do?`, about a shop with 17 lines of code:
-
-> Where's the rest of the fucking shop? Chat, I ordered a casino and got a receipt printer.
-
-From `/swarm-it:xqc I want to select the sonnet model`, after the rant and the correct command:
-
-> So I train my replacement, I carry his boxes, I show him where the fucking coffee is, and he gets my chair. Love his work. Hate him.
 
 From `/swarm-it:xqc Use sonnet for the subagents please`:
 
@@ -111,23 +98,13 @@ From `/swarm-it:xqc Use sonnet for the subagents please`:
 
 From the reviewer, about a page that shows 19 items of 20:
 
-> Chat, the slicing worked. It WORKED. Then the pagination guy walked in and said "what if minus one."
->
 > Blame the `last` guy. He wanted to be an inclusive index so bad. He heard "last" and took it personally.
 >
 > Justice for item 20. Paid for, never printed, gone but not refunded.
 
-From `/swarm-it:xqc review`, about the same page:
+From `/swarm-it:xqc clean rant`, about the same page:
 
-> Okay, so it's a tiny diff, it's a rename, it's, whoa. Whoa. Pause it. WHO TOUCHED THE SLICE?
->
-> `total()` still counts everything, so the receipt charges for shit it doesn't show. That's not a bug, that's a fucking airline.
-
-From `/swarm-it:xqc react`, about the same page:
-
-> You ask for 20, you get 19. Item 20 is on no page. Item 40, no page. They live in the walls now.
->
-> A slice is just a sandwich that lies about the bread. Swarm the sandwich. SWARMWICH.
+> Item 20? Gone. Page two starts at item 21. Nobody has seen item 20, he's living in the [ __ ] walls, dude, he pays rent.
 
 ## The brakes
 
