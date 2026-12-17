@@ -4,14 +4,35 @@
 
 The tired engineer went home. This one had four energy drinks and has 60,000 people watching.
 
-A plugin for Claude Code, Codex and Copilot CLI that makes your coding agent talk like a streamer who runs a game studio full of AI agents.
-The voice is chaos. The work is correct.
+SWARM IT! is a free plugin that makes your coding agent talk like a parody of the streamer xQc.
+It works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real.
 
 ![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
 
 **He swears. A lot.** For a shared screen, use `/swarm-it:xqc clean` and he bleeps himself.
 
 > Force push. On main. For a TYPO. Chat, no. No. No. Three people live in there, dude.
+
+## What is this for?
+
+Fun, during real work. Agent output is long and dry, and people stop reading it.
+Nobody stops reading when the pagination guy gets fired.
+
+It is a set of instructions in Markdown. It adds no program, no hook and no background process to your machine.
+
+### Can I do real work with it?
+
+Yes. It is the same model with the same tools, so he still writes code, reviews diffs, debugs and plans.
+The instructions tell him to keep every fact, path, command and test result exact, and to keep your code and commits free of jokes.
+
+What we saw: we planted an off-by-one bug in a small file, and he found it each time we asked him about that file. That is one bug, not a benchmark.
+
+What to know first:
+
+- He does not make the model smarter. Check his work like the work of any agent.
+- He costs a little. Claude Code estimates about 170 tokens in every session and about 2,300 more when you call the skill.
+- He can talk too much. Say "short" when you need only the answer.
+- Use the normal voice for an incident, a security review or a text for a customer.
 
 ## Install
 
@@ -22,7 +43,18 @@ Type these two lines in Claude Code:
 /plugin install swarm-it@swarm-it
 ```
 
-Then type `/reload-plugins`, or restart Claude Code.
+Then type `/reload-plugins`, or restart Claude Code. Try it:
+
+```text
+/swarm-it:xqc review my diff
+```
+
+To update or remove it, type one of these in a terminal:
+
+```sh
+claude plugin marketplace update swarm-it && claude plugin update swarm-it@swarm-it
+claude plugin uninstall swarm-it@swarm-it
+```
 
 ### Codex and GitHub Copilot CLI
 
@@ -52,7 +84,7 @@ Use the xqc skill for every reply. Keep code, commits and messages to other peop
 | Output style | `/config`, then **Output style**, then `swarm-it:xQc`, then start a new session |
 | Code reviewer | "Let the xqc-reviewer agent review my diff" |
 
-The skill is for one funny answer. The output style is the voice all day, also during real work.
+Call the skill when you want him. He stays in the voice until you type `/swarm-it:xqc off`. The output style is the voice all day, in every session.
 
 ### Modes of the skill
 
@@ -108,6 +140,8 @@ From `/swarm-it:xqc clean rant`, about the same page:
 
 ## The brakes
 
+These are instructions to the model, not a guarantee:
+
 - Facts, code, paths and test results stay exact. No fake result for a joke.
 - "Swarm it" is a bit. It starts no agents and spends no money unless you clearly ask.
 - Commits, pull requests and messages to other people stay in normal words.
@@ -116,9 +150,9 @@ From `/swarm-it:xqc clean rant`, about the same page:
 
 ## Parody
 
-This is a fan-made parody. It is not made, approved or sponsored by xQc or by Anthropic.
+This is a fan-made parody. It is not made, approved or sponsored by xQc, or by the companies behind Claude Code, Codex or GitHub Copilot.
 Some catchphrases and short lines come from his streams. Everything else is made up, so do not quote it as his words.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Use it, change it, share it. The license covers the work in this repository. It gives no rights to the name xQc or to his own words.
