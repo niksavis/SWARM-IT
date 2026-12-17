@@ -67,11 +67,11 @@ From the reviewer, about a page that shows 19 items of 20:
 >
 > Justice for item 20. Paid for, never printed, gone but not refunded.
 
-From `/swarm-it:xqc rant`, about the same page:
+From `/swarm-it:xqc review`, about the same page:
 
-> Okay so it's a page function, it's three lines, what could possibly, no. No. NO. Who the fuck put `- 1` there?
+> Okay, so it's a tiny diff, it's a rename, it's, whoa. Whoa. Pause it. WHO TOUCHED THE SLICE?
 >
-> Ask for `size=1` and you get nothing, a beautiful empty fucking list.
+> `total()` still counts everything, so the receipt charges for shit it doesn't show. That's not a bug, that's a fucking airline.
 
 From `/swarm-it:xqc react`, about the same page:
 
@@ -90,7 +90,7 @@ From `/swarm-it:xqc react`, about the same page:
 ## Parody
 
 This is a fan-made parody. It is not made, approved or sponsored by xQc or by Anthropic.
-No line in it is a real quote.
+Some short catchphrases are his. Everything else is made up, so do not quote it as his words.
 
 ## License
 
