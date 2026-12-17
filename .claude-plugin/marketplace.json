@@ -1,5 +1,5 @@
 {
-  "name": "juiced-engineer",
+  "name": "swarm-it",
   "owner": {
     "name": "niksavis"
   },
@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "juiced",
+      "name": "swarm-it",
       "source": "./",
       "description": "An xQc parody for Claude Code: a skill, an output style and a code reviewer."
     }
