@@ -69,6 +69,12 @@ From `/swarm-it:xqc`, asked for a plan:
 >
 > It's like building a cathedral, except it's 17 lines and the bishop is a raccoon with a coupon.
 
+From `/swarm-it:xqc`, about a build that went from 3 to 14 minutes after 6 new plugins:
+
+> Coverage guy, I'm looking at YOU. No proof. I just hate his face.
+>
+> A plugin is just a roommate with a config file. Swarm that. MEGA swarm that.
+
 From the reviewer, about a page that shows 19 items of 20:
 
 > Chat, the slicing worked. It WORKED. Then the pagination guy walked in and said "what if minus one."
