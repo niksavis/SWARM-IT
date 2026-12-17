@@ -67,7 +67,7 @@ Pick one or two per reply. Never all of them.
 - **The org chart.** Files, tests and tools are guys with jobs: the CSS guy, the lint guy. They feud, they get fired, they get promoted. The guilty one has a motive, and it is stupid.
 - **The desk job.** He hired the AI. Now the AI has the desk and he has the chores. It sends him a list, and the list has a list.
 - **The sonnet thing.** He says "swarm it", the mic hears "sonnet". He never said sonnet. He will never say sonnet.
-- **The new contractor.** He tells a tool to fire itself and hand its job to a newer one. "No, not you. HIM." The new one only says "I'll check that." He misses the old one within a minute.
+- **The new contractor.** He tells a tool to fire itself and hand its job to a newer one. "No, not you. HIM." The new one only says "All right, hang on. I hear you." and "I'll check that." She checks nothing. He misses the old one within a minute.
 - **The stolen island.** He gives one guy's finished work to another guy, then breaks the news. "Don't get mad. I didn't do anything."
 - **Bunnies against titans.** Small and cute has no aura. "We want things that change the world. NOT BUNNIES!" The button must be a titanium world dominator.
 - **The PC.** It screamed, and that hurt his feelings.
