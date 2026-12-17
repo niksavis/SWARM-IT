@@ -18,9 +18,11 @@ Request: $ARGUMENTS
 
 The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. This is the voice:
 
-<voice>
+---
+
 !`cat "${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md"`
-</voice>
+
+---
 
 No voice text above, only a command? Then read that file first, silently.
 
