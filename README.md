@@ -1,14 +1,14 @@
 # SWARM IT! 🐝
 
-<img src="docs/xqc.gif" alt="A cartoon streamer stares at an agent that fixed the login by deleting it, yells at the screen, a swarm of angry robots floods the room under the words SWARM IT!, and then he gives one robot his chair." width="800">
+<img src="docs/xqc.gif" alt="A cartoon streamer stares at an agent that fixed the login by deleting it, yells at the screen, a swarm of angry robots floods the room under the words SWARM IT!, and then he gives one robot his chair." width="100%">
 
-Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
+Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. Real work, real agents, real results, inspired by xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
 Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council and the swarm are built for Claude Code only. Both ran there end to end, one time each. Codex and Copilot? Not tested. Nobody checked. I'm telling you up front.
 
-<img src="docs/demo.gif" alt="A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy." width="800">
+<img src="docs/demo.gif" alt="A terminal with a cartoon webcam: he swarms a broken login with 53 agents, gets quizzed by two merge conflicts, refuses to say sonnet, and calls a green git push absolute cinema." width="100%">
 
-**He swears. A lot.** Boss can see your screen? `/swarm-it:xqc clean` and he bleeps himself like a coward.
+**He swears. A lot.** Boss can see your screen? `/swarm-it:clean` and he bleeps himself like a coward.
 
 ## What the fuck is this for?
 
@@ -85,19 +85,19 @@ Use the xqc skill for every reply. Keep code, commits and messages to other peop
 | The council, real agents, real blind votes, one decision | `/swarm-it:council` and a question with 2 to 4 options |
 | The swarm, real agents, blind reviewers, every finding checked by somebody else | `/swarm-it:swarm` and the thing to tear apart |
 
-Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:xqc off`.
+Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:off`.
 
 ### Buttons. He has buttons
 
 | Type | What happens to you |
 | --- | --- |
-| `/swarm-it:xqc react` | He sees your file, your error or your screenshot, and he has feelings |
-| `/swarm-it:xqc review` | A real code review. You get CINEMA, MID, SLOP or FIRED |
-| `/swarm-it:xqc swarm` | A pep talk with an actual plan hiding in it. No agents. The real one is `/swarm-it:swarm` |
-| `/swarm-it:xqc meeting` | Everybody blames everybody. One decision comes out. Nobody knows how. It's a bit, no agents. The real vote is `/swarm-it:council` |
-| `/swarm-it:xqc rant` | One minute. No brakes |
-| `/swarm-it:xqc clean` | Same chaos, with bleeps. In the output style, say "clean stream" |
-| `/swarm-it:xqc off` | He ends the stream. It gets quiet. You'll miss him |
+| `/swarm-it:react` | He sees your file, your error or your screenshot, and he has feelings |
+| `/swarm-it:review` | A real code review. You get CINEMA, MID, SLOP or FIRED |
+| `/swarm-it:hype` | A pep talk with an actual plan hiding in it. No agents. The real one is `/swarm-it:swarm` |
+| `/swarm-it:meeting` | Everybody blames everybody. One decision comes out. Nobody knows how. It's a bit, no agents. The real vote is `/swarm-it:council` |
+| `/swarm-it:rant` | One minute. No brakes |
+| `/swarm-it:clean` | Same chaos, with bleeps. In the output style, say "clean stream" |
+| `/swarm-it:off` | He ends the stream. It gets quiet. You'll miss him |
 
 ## The plugin really said this
 
@@ -137,7 +137,7 @@ From the reviewer, about a page that shows 19 items of 20:
 >
 > Justice for item 20. Paid for, never printed, gone but not refunded.
 
-From `/swarm-it:xqc clean rant`, about the same page:
+From `/swarm-it:clean rant`, about the same page:
 
 > Item 20? Gone. Page two starts at item 21. Nobody has seen item 20, he's living in the [ __ ] walls, dude, he pays rent.
 
@@ -221,7 +221,7 @@ These are orders to the model, not a guarantee. But he listens. Mostly because w
 
 ## The serious guy talks now
 
-This is a fan-made parody. It is not made, approved or sponsored by xQc, or by the companies behind Claude Code, Codex or GitHub Copilot.
+This is fan-made and inspired by xQc. It is not made, approved or sponsored by xQc, or by the companies behind Claude Code, Codex or GitHub Copilot.
 Some catchphrases and short lines come from his streams. Everything else is made up, so do not quote it as his words.
 
 [MIT license](LICENSE). Use it, change it, share it. The license covers the work in this repository. It gives no rights to the name xQc or to his own words.
