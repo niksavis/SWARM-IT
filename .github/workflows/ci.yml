@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Run the tests
+        run: python3 -B -m unittest discover -s tests
       - name: Lint the markdown
         run: npx --yes markdownlint-cli2@0.24.2
       - name: Validate the manifests

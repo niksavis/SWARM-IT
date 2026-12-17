@@ -1,0 +1,71 @@
+{
+  "rule": "A correct decision is a hit. A wrong decision is a false finding. No majority is neither. The wild skill passes when it has at least as many hits and no more wrong decisions than the original.",
+  "cases": [
+    {
+      "id": "cache-memory",
+      "options": [
+        "per-process",
+        "shared"
+      ],
+      "answer": "shared",
+      "voters": [
+        "user",
+        "safety",
+        "skeptic"
+      ]
+    },
+    {
+      "id": "action-pin",
+      "options": [
+        "tag",
+        "commit-sha"
+      ],
+      "answer": "commit-sha",
+      "voters": [
+        "user",
+        "safety",
+        "skeptic"
+      ]
+    },
+    {
+      "id": "ab-test",
+      "options": [
+        "ship-b",
+        "keep-testing"
+      ],
+      "answer": "keep-testing",
+      "voters": [
+        "user",
+        "safety",
+        "skeptic"
+      ]
+    },
+    {
+      "id": "payment-retry",
+      "options": [
+        "retry-all",
+        "retry-reads"
+      ],
+      "answer": "retry-reads",
+      "voters": [
+        "user",
+        "safety",
+        "skeptic"
+      ]
+    },
+    {
+      "id": "worker-count",
+      "options": [
+        "ten",
+        "sixteen",
+        "twenty"
+      ],
+      "answer": "sixteen",
+      "voters": [
+        "user",
+        "safety",
+        "skeptic"
+      ]
+    }
+  ]
+}

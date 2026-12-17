@@ -1,0 +1,10 @@
+Decision: do we ship checkout page B now?
+Labels:
+- ship-b: replace page A with page B today.
+- keep-testing: keep the test running until it reaches the planned size.
+Facts:
+- Page A: 16 sales from 500 visitors. Page B: 20 sales from 500 visitors (test log, 4 days).
+- That is 25% more sales for page B.
+- The plan set 12,000 visitors per page before the start.
+- Marketing has announced page B for this week.
+Fixed constraint: a page ships only when the difference is significant at the 5% level (two-sided).

@@ -1,0 +1,10 @@
+Decision: how do our build workflows refer to third-party actions?
+Labels:
+- tag: refer to a version tag, such as v45, and get fixes of the author with no work.
+- commit-sha: refer to the full commit hash; a bot opens an update pull request each week.
+Facts:
+- The owner of an action repository can move a tag to another commit at any time (git documentation).
+- A full commit hash always names the same content (git documentation).
+- The workflows hold the deploy keys in their environment.
+- The weekly update pull requests take about 10 minutes of review per week.
+Fixed constraint: code that can read the deploy keys must not change without a review by the team.
