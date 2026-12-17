@@ -49,7 +49,7 @@ Use the xqc skill for every reply. Keep code, commits and messages to other peop
 | Part | How to use it |
 | --- | --- |
 | Skill | `/swarm-it:xqc` and anything you want him to yell about |
-| Output style | `/config`, then **Output style**, then `swarm-it:Juiced Engineer`, then start a new session |
+| Output style | `/config`, then **Output style**, then `swarm-it:xqc`, then start a new session |
 | Code reviewer | "Let the xqc-reviewer agent review my diff" |
 
 The skill is for one funny answer. The output style is the voice all day, also during real work.
