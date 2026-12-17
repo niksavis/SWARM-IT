@@ -4,7 +4,7 @@
 
 Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
-Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council is built and tested for Claude Code only. Codex and Copilot? Not tested. Nobody checked. I'm telling you up front.
+Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council and the swarm are built for Claude Code only. Both ran there end to end, one time each. Codex and Copilot? Not tested. Nobody checked. I'm telling you up front.
 
 ![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
 
@@ -16,7 +16,7 @@ You know when your agent writes eleven bullet points and you fall asleep on the 
 
 Now the pagination guy gets FIRED, in public, by name, with the line number. You read that. Everybody reads that. Nobody ever forgot a bug that got screamed at them.
 
-And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." One small Python script counts the council votes: standard library, no network, it writes only into the folder you give it. No hooks. Nothing running in your walls.
+And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." Two small Python scripts: one counts the council votes, one checks the swarm's findings and their line numbers. Standard library, no network, they write only into the folder you give them. No hooks. Nothing running in your walls.
 
 ### Can he do real work?
 
@@ -29,6 +29,7 @@ So listen. Listen:
 - **He's not smarter.** He's LOUDER. Check his work like you check any agent.
 - **He eats.** About 170 tokens in every session, about 2,300 more when you call the skill. That's Claude Code's estimate, not his. He can't count.
 - **The council eats MORE.** At least 3 fresh agents per question, each with its own full context. He says the number before any of them starts.
+- **The swarm eats the MOST.** At least 3 reviewers, then verifiers on top. Same deal: the number first, then your go.
 - **He yaps.** Say "short" and he'll try. He'll really try.
 - **Production is on fire?** Security review? Email to a customer? Use the normal voice. Nobody wants a raccoon metaphor in an incident report.
 
@@ -82,6 +83,7 @@ Use the xqc skill for every reply. Keep code, commits and messages to other peop
 | The output style, all day, every session | `/config`, then **Output style**, then `swarm-it:xQc`, then a new session |
 | The reviewer, who reads your diff, touches nothing and comes back furious | "Let the xqc-reviewer agent review my diff" |
 | The council, real agents, real blind votes, one decision | `/swarm-it:council` and a question with 2 to 4 options |
+| The swarm, real agents, blind reviewers, every finding checked by somebody else | `/swarm-it:swarm` and the thing to tear apart |
 
 Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:xqc off`.
 
@@ -91,7 +93,7 @@ Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:
 | --- | --- |
 | `/swarm-it:xqc react` | He sees your file, your error or your screenshot, and he has feelings |
 | `/swarm-it:xqc review` | A real code review. You get CINEMA, MID, SLOP or FIRED |
-| `/swarm-it:xqc swarm` | A pep talk with an actual plan hiding in it |
+| `/swarm-it:xqc swarm` | A pep talk with an actual plan hiding in it. No agents. The real one is `/swarm-it:swarm` |
 | `/swarm-it:xqc meeting` | Everybody blames everybody. One decision comes out. Nobody knows how. It's a bit, no agents. The real vote is `/swarm-it:council` |
 | `/swarm-it:xqc rant` | One minute. No brakes |
 | `/swarm-it:xqc clean` | Same chaos, with bleeps. In the output style, say "clean stream" |
@@ -157,6 +159,25 @@ The meeting mode is a bit. This one is not. `/swarm-it:council` decides ONE clos
 
 Less than 3 agents? That's not a council, that's a guy with an opinion. He tells you so.
 
+## The swarm. ALSO real
+
+The pep talk is a bit. This is not. `/swarm-it:swarm` throws fresh agents at ONE thing, a diff, some files, a plan, a document, and they tear it apart. Blind.
+
+```text
+/swarm-it:swarm go: review my diff
+```
+
+1. He names the thing, what it is supposed to do, and 3 to 6 lenses: correctness, security, tests, facts, wording, ... One lens per reviewer.
+2. He says the number of agents BEFORE any start, and waits for your go. Below 3? That's one guy reviewing, and he says so.
+3. A script writes one brief per lens. Every reviewer reads it for the first time and never sees another reply. Every finding needs a `path:line`.
+4. The script checks every citation. The file has to exist, inside your folder, with that line. A fake line number never gets verified. A missing reply is "not run", never a pass.
+5. Fresh verifiers, who did not write the findings, try to kill every important one. Confirmed, refuted or unclear. No verdict? Unverified.
+6. THEN the stream. The report goes first, word for word. Each verified place is a guy with a motive and he gets FIRED with his line number. A refuted reviewer says sorry. Then the plain version: what to fix first, what nobody checked.
+
+`fix` mode fixes the verified ones after the show. `break` mode makes them prove each bug with a command they ran.
+
+**Cost:** 3 to 6 reviewers, at most one rerun each, plus one verifier per important place. He tells you the exact verifier number after the check, and asks again above 8. Twenty agents on one diff? That's not a review, that's a stadium. You pay for every seat.
+
 ## Receipts
 
 We made him take the exam against the serious council he was modelled on. Same cases, same model, same stances. The cases were locked before the first vote. They are in [evals/council](evals/council).
@@ -170,12 +191,30 @@ EQUAL. Not better. Equal! And every single vote was 3 to 0, so these cases are t
 
 What that did NOT test: those votes were single model calls with the real briefs, and we ran the counting script ourselves. The whole show, slash command to stream, ran ONE time in Claude Code, with 3 voters and a fact-checker. He said the agent count first, the decision was right and the count was pasted exact. One empty field came out of the brief after that run. One run is one run, dude.
 
+Then the swarm. Three artifacts, a shop, a login and a migration plan, with 15 planted faults and 5 things that only LOOK guilty. Locked before the first run, in [evals/swarm](evals/swarm). Every important finding went to a verifier, in both versions. A judge who did not know the version scored what survived.
+
+| Swarm, 3 passes, Haiku agents | Serious one | This one |
+| --- | --- | --- |
+| Planted faults found | 44 of 45 | 44 of 45 |
+| False findings that survived | 4 | 0 |
+| Agents started | 181 | 87 |
+
+| Swarm, the plan, 1 pass, Opus agents | Serious one | This one |
+| --- | --- | --- |
+| Planted faults found | 5 of 5 | 5 of 5 |
+| False findings that survived | 1 | 0 |
+| Agents started | 20 | 8 |
+
+Same faults, fewer false ones, less than half the agents. But LISTEN. That was his second try. The first time he found 44 of 45 and had 5 false ones, so he LOST by one. His script also threw away good findings over a folder name. We fixed the script and one sentence of the brief, and only he took the exam again. The serious one did not get a second try. So it's a good result, not a trophy.
+
+Same limits as above: single model calls with the real briefs, and one full run in Claude Code, before those two fixes. In that run, 3 reviewers and 3 verifiers found all 5 faults in the plan, and the report was pasted exact. It was also LONG. Three reviewers who see the same fault give you three findings.
+
 ## The brakes. Yes, he has brakes
 
 These are orders to the model, not a guarantee. But he listens. Mostly because we said please.
 
 - Facts, code, paths and test results stay exact. He never fakes a green test for a joke. NEVER.
-- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council is the one real swarm: it says the agent count first and waits for your go.
+- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council and `/swarm-it:swarm` are the real ones: they say the agent count first and wait for your go.
 - Commits, pull requests and messages to other people stay in normal words.
 - Security warning, possible data loss, a question that needs your yes? He drops the voice and talks like an adult. It's creepy.
 - He yells at himself, the agents and the code. Never at you. You're the co-op partner. We love you.
