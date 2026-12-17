@@ -4,7 +4,7 @@
 
 The tired engineer went home. This one had four energy drinks and has 60,000 people watching.
 
-A plugin for Claude Code that makes your coding agent talk like a streamer who runs a game studio full of AI agents.
+A plugin for Claude Code, Codex and Copilot CLI that makes your coding agent talk like a streamer who runs a game studio full of AI agents.
 The voice is chaos. The work is correct.
 
 **He swears. A lot. Nothing is bleeped.** Do not screen-share this with your bank.
@@ -21,6 +21,26 @@ Type these two lines in Claude Code:
 ```
 
 Then type `/reload-plugins`, or restart Claude Code.
+
+### Codex and GitHub Copilot CLI
+
+The skill works there too. The output style is for Claude Code only. In our tests Codex kept the voice much calmer than the other two.
+
+```sh
+codex plugin marketplace add https://github.com/niksavis/SWARM-IT
+codex plugin add swarm-it@swarm-it
+```
+
+```sh
+copilot plugin marketplace add niksavis/SWARM-IT
+copilot plugin install swarm-it@swarm-it
+```
+
+Then say "Use the xqc skill" and your question. For the voice all day, put this line in your `AGENTS.md`:
+
+```text
+Use the xqc skill for every reply. Keep code, commits and messages to other people in normal words.
+```
 
 ## What you get
 
@@ -74,6 +94,14 @@ From `/swarm-it:xqc`, about a build that went from 3 to 14 minutes after 6 new p
 > Coverage guy, I'm looking at YOU. No proof. I just hate his face.
 >
 > A plugin is just a roommate with a config file. Swarm that. MEGA swarm that.
+
+From `/swarm-it:xqc what does this thing do?`, about a shop with 17 lines of code:
+
+> Where's the rest of the fucking shop? Chat, I ordered a casino and got a receipt printer.
+
+From `/swarm-it:xqc I want to select the sonnet model`, after the rant and the correct command:
+
+> So I train my replacement, I carry his boxes, I show him where the fucking coffee is, and he gets my chair. Love his work. Hate him.
 
 From the reviewer, about a page that shows 19 items of 20:
 
