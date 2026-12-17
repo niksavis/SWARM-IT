@@ -83,6 +83,28 @@ class Base(unittest.TestCase):
         (self.dir / "verdicts" / f"{group}.md").write_text(verdicts(group, items), encoding="utf-8")
 
 
+class VoiceTest(unittest.TestCase):
+    def test_prints_the_voice_and_the_exact_count(self):
+        code, out, _ = run(["voice", "--lenses", "4"])
+        self.assertEqual(code, 0)
+        self.assertIn("# xQc, live", out)
+        self.assertIn("stage: end your turn now", out)
+        self.assertIn("**Agents: 4 reviewers, at most 4 reruns", out)
+        self.assertTrue(out.strip().endswith("Go? yes or no**"))
+
+    def test_go_keeps_the_count_and_does_not_ask(self):
+        code, out, _ = run(["voice", "--lenses", "3", "--go"])
+        self.assertEqual(code, 0)
+        self.assertIn("**Agents: 3 reviewers, at most 3 reruns", out)
+        self.assertTrue(out.strip().endswith("You said go.**"))
+
+    def test_bad_count_names_the_command(self):
+        code, out, err = run(["voice", "--lenses", "9"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("voice --lenses 3", err)
+
+
 class BriefTest(Base):
     def test_writes_briefs(self):
         code, out, _ = self.brief()
@@ -354,7 +376,8 @@ class ReportTest(Base):
         code, out, _ = self.report()
         self.assertEqual(code, 1)
         self.assertIn("- F1 src/shop.py:3: off by one\n  fix: use <=\n  lenses: correctness, security\n  why: why F1", out)
-        self.assertIn("- F2 src/shop.py:4: [correctness] same off by one", out)
+        self.assertIn("  also F2 src/shop.py:4: [correctness] same off by one\n    fix: ", out)
+        self.assertTrue(out.startswith("places with a verified important fault: 1 (from 2 findings)\n"))
         self.assertIn("- F4 security src/util.py:99 [UNVERIFIED: BAD-CITATION: the file has 20 lines]: bad cite", out)
         self.assertIn("refuted:\n- F3 correctness src/util.py:9: divides by zero\n  reason: why F3", out)
         self.assertIn("- F5 nit src/shop.py:12: long name", out)
@@ -364,6 +387,42 @@ class ReportTest(Base):
         sections = ["verified important:", "unverified and unclear:", "refuted:", "nits and pre-existing:", "counts:"]
         positions = [out.index(name) for name in sections]
         self.assertEqual(positions, sorted(positions))
+
+    def test_one_block_per_place_and_no_finding_lost(self):
+        self.write("security", reply("security", [
+            finding("src/shop.py:4", claim="same off by one"),
+            finding("src/shop.py:5", claim="takes a negative page"),
+        ]))
+        self.check()
+        data = {"group": "G1", "verdicts": [
+            {"id": "F1", "verdict": "confirmed", "evidence": "src/shop.py:3", "why": "Ran it."},
+            {"id": "F2", "verdict": "confirmed", "evidence": "src/shop.py:3", "why": "Ran it. Same defect as F1."},
+            {"id": "F3", "verdict": "confirmed", "evidence": "src/shop.py:5", "why": "Same defect as F1, plus the negative page."},
+        ]}
+        (self.dir / "verdicts" / "G1.md").write_text(f"```json\n{json.dumps(data)}\n```\n", encoding="utf-8")
+        self.verdict("G2", [("F4", "confirmed")])
+        code, out, _ = self.report()
+        self.assertEqual(code, 0)
+        section = out.split("verified important:\n")[1].split("\n\n")[0]
+        self.assertEqual([line.split()[1:3] for line in section.splitlines() if line.startswith("- ")], [
+            ["F1", "src/shop.py:3:"], ["F4", "src/util.py:9:"],
+        ])
+        self.assertIn("  also F3 src/shop.py:5: takes a negative page", section)
+        self.assertIn("  same fault again: F2", section)
+        path = Path(next(line for line in out.splitlines() if line.startswith("full list of findings: ")).split(": ", 1)[1])
+        full = path.read_text(encoding="utf-8")
+        for row in self.state()["findings"]:
+            self.assertIn(f"- {row['id']} {row['lens']} {row['severity']}", full)
+
+    def test_findings_that_name_each_other_stay(self):
+        data = {"group": "G1", "verdicts": [
+            {"id": "F1", "verdict": "confirmed", "evidence": "x", "why": "Same defect as F2."},
+            {"id": "F2", "verdict": "confirmed", "evidence": "x", "why": "Same defect as F1."},
+        ]}
+        (self.dir / "verdicts" / "G1.md").write_text(f"```json\n{json.dumps(data)}\n```\n", encoding="utf-8")
+        _, out, _ = self.report()
+        self.assertIn("- F1 src/shop.py:3", out)
+        self.assertIn("  also F2 src/shop.py:4", out)
 
     def test_bad_citation_never_verified(self):
         self.verdict("G1", [("F1", "confirmed"), ("F2", "confirmed"), ("F4", "confirmed")])

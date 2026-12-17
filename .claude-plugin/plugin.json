@@ -1,7 +1,7 @@
 {
   "name": "swarm-it",
-  "version": "1.8.0",
-  "description": "SWARM IT! The evil twin of a tired engineer: an xQc parody as a skill, an output style, a code reviewer, a council that decides one question by blind votes of fresh agents, and a swarm of blind reviewers with fresh verifiers. Chaos in the voice, correct in the work.",
+  "version": "1.8.1",
+  "description": "SWARM IT! The evil twin of a tired engineer, inspired by xQc: a voice skill, an output style, a code reviewer, a council that decides one question by blind votes of fresh agents, and a swarm of blind reviewers with fresh verifiers. Chaos in the voice, correct in the work.",
   "author": {
     "name": "Niksa Visic"
   },
@@ -9,7 +9,7 @@
   "repository": "https://github.com/niksavis/SWARM-IT",
   "license": "MIT",
   "keywords": [
-    "parody",
+    "xqc",
     "output-style",
     "fun",
     "code-review",

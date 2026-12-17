@@ -21,6 +21,7 @@ CHECKS = ("confirmed", "refuted", "unclear")
 LENSES = Path(__file__).resolve().parent.parent / "lenses.md"
 SCRIPT = "python3 -B ${CLAUDE_SKILL_DIR}/scripts/swarm.py"
 BRIEF_CMD = f"{SCRIPT} brief --question FILE --lenses a,b,c --root ROOT --dir DIR"
+VOICE_CMD = f"{SCRIPT} voice --lenses 3 [--go]"
 CHECK_CMD = f"{SCRIPT} check --lenses a,b,c --root ROOT --dir DIR"
 REPORT_CMD = f"{SCRIPT} report --dir DIR"
 
@@ -142,6 +143,9 @@ def cmd_brief(args: argparse.Namespace) -> int:
         f"agents: {len(lenses)} reviewers, at most {len(lenses)} reruns, "
         "then at most one verifier per important place; check prints the exact number"
     )
+    print("stage: start the reviewers in the background, all in one message. Then end your turn with a message in the xQc voice:")
+    print("stage: the opening and the bold count line, if the user has not seen them yet, then the reviewers walk in.")
+    print("stage: when one is back and others are out, end that turn with one line in the voice. All back: run check.")
     return 0
 
 
@@ -288,6 +292,32 @@ def group_findings(findings: List[dict]) -> Dict[str, List[dict]]:
     return groups
 
 
+VOICE = Path(__file__).resolve().parents[3] / "output-styles" / "xqc.md"
+
+
+def voice_text() -> str:
+    if not VOICE.is_file():
+        raise SystemExit("swarm: the voice file output-styles/xqc.md of the plugin is missing; install the plugin again")
+    return VOICE.read_text(encoding="utf-8").split("---\n", 2)[-1].strip()
+
+
+def cmd_voice(args: argparse.Namespace) -> int:
+    if not 3 <= args.lenses <= 6:
+        raise UsageError(f"--lenses must be 3 to 6, not {args.lenses}")
+    end = "You said go." if args.go else "Go? yes or no"
+    print(voice_text())
+    print()
+    if args.go:
+        print("stage: go on to the brief. The message that ends your turn has the opening, then this line, word for word:")
+    else:
+        print("stage: end your turn now with a message in this voice: the opening, then this line, word for word:")
+    print(
+        f"**Agents: {args.lenses} reviewers, at most {args.lenses} reruns, then at most 1 verifier per important "
+        f"place. I say the exact verifier number before they start. {end}**"
+    )
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     lenses = lens_list(args.lenses)
     root = root_dir(args.root)
@@ -356,6 +386,8 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"verdicts: {verdicts}")
     reruns = [row["lens"] for row in rows if row["status"] != "ran"]
     print(f"agents: {len(groups)} verifiers, at most {len(reruns)} reruns")
+    print("stage: start the verifiers in the background, then end your turn with a message in the xQc voice:")
+    print("stage: what the check did to the detectives, and the exact agent number in bold.")
     if reruns:
         print(f"rerun once with the same brief: {', '.join(reruns)}")
         return 1
@@ -396,6 +428,41 @@ def read_verdicts(path: Path, group: str, ids: List[str]) -> Tuple[Dict[str, dic
     return found, ""
 
 
+SAME = re.compile(r"\bsame (?:defect|fault|bug|issue|problem) as (F\d+)\b(?!,? (?:plus|and|but))", re.IGNORECASE)
+
+
+def same_as(finding: dict, results: Dict[str, dict], members: List[dict]) -> Optional[str]:
+    match = SAME.search(results[finding["id"]]["why"] or "")
+    if match and match.group(1) != finding["id"] and match.group(1) in {f["id"] for f in members}:
+        return match.group(1)
+    return None
+
+
+def place_lines(members: List[dict], results: Dict[str, dict]) -> List[str]:
+    same = {f["id"]: same_as(f, results, members) for f in members}
+    copies = {fid: root for fid, root in same.items() if root and not same[root]}
+    hits = {f["id"]: list(copies.values()).count(f["id"]) for f in members}
+    first = max(members, key=lambda f: hits[f["id"]])
+    copies.pop(first["id"], None)
+    lines = finding_lines(first, members, results)
+    for finding in members:
+        if finding is not first and finding["id"] not in copies:
+            lines.append(f"  also {finding['id']} {place(finding)}: {finding['claim']}")
+            lines.append(f"    fix: {finding['fix'] or 'none given'}")
+    if copies:
+        lines.append(f"  same fault again: {', '.join(copies)}")
+    return lines
+
+
+def finding_lines(finding: dict, members: List[dict], results: Dict[str, dict]) -> List[str]:
+    return [
+        f"- {finding['id']} {place(finding)}: {finding['claim']}",
+        f"  fix: {finding['fix'] or 'none given'}",
+        f"  lenses: {', '.join(sorted({f['lens'] for f in members}))}",
+        f"  why: {results[finding['id']]['why'] or 'none given'}",
+    ]
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     base = args.dir.resolve()
     state_path = base / "findings.json"
@@ -425,14 +492,24 @@ def cmd_report(args: argparse.Namespace) -> int:
     refuted = [f for f in important if results.get(f["id"], {}).get("verdict") == "refuted"]
     open_ = [f for f in important if f not in confirmed and f not in refuted]
     minor = [f for f in findings if f["severity"] != "important"]
-    print("verified important:")
+    by_group = {group: [f for f in confirmed if f["group"] == group] for group in groups}
+    spots = [members for members in by_group.values() if members]
+    full = ["verified important:"]
     for finding in confirmed:
-        result = results[finding["id"]]
-        lenses = sorted({f["lens"] for f in confirmed if f["group"] == finding["group"]})
-        print(f"- {finding['id']} {place(finding)}: {finding['claim']}")
-        print(f"  fix: {finding['fix'] or 'none given'}")
-        print(f"  lenses: {', '.join(lenses)}")
-        print(f"  why: {result['why'] or 'none given'}")
+        full += finding_lines(finding, by_group[finding["group"]], results)
+    full += ([] if confirmed else ["- none"]) + ["", "all findings:"]
+    for finding in findings:
+        verdict = results.get(finding["id"], {}).get("verdict", "unverified" if finding["severity"] == "important" else "not checked")
+        full.append(f"- {finding['id']} {finding['lens']} {finding['severity']} {place(finding)} [{verdict}]: {finding['claim']}")
+        full.append(f"  fix: {finding['fix'] or 'none given'}")
+    full_path = base / "all-findings.txt"
+    full_path.write_text("\n".join(full) + "\n", encoding="utf-8")
+    print(f"places with a verified important fault: {len(spots)} (from {len(confirmed)} findings)")
+    print(f"full list of findings: {full_path}")
+    print()
+    print("verified important:")
+    for members in spots:
+        print("\n".join(place_lines(members, results)))
     if not confirmed:
         print("- none")
     print()
@@ -461,11 +538,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         print(f"- {finding['id']} {finding['severity']} {place(finding)}: {finding['claim']}")
     if not minor:
         print("- none")
-    guilty = []
-    for group in groups:
-        first = next((f for f in confirmed if f["group"] == group), None)
-        if first:
-            guilty.append(place(first))
+    guilty = [place(members[0]) for members in spots]
     not_run = [row["lens"] for row in rows if row["status"] == "not run"]
     inconclusive = [row["lens"] for row in rows if row["status"] == "inconclusive"]
     unverified = [f for f in open_ if f["id"] not in results]
@@ -494,6 +567,10 @@ def parser() -> Parser:
     brief.add_argument("--root", type=Path, required=True)
     brief.add_argument("--dir", type=Path, required=True)
     brief.set_defaults(run=cmd_brief)
+    voice = sub.add_parser("voice")
+    voice.add_argument("--lenses", type=int, required=True)
+    voice.add_argument("--go", action="store_true")
+    voice.set_defaults(run=cmd_voice)
     check = sub.add_parser("check")
     check.add_argument("--lenses", required=True)
     check.add_argument("--root", type=Path, required=True)
@@ -508,7 +585,7 @@ def parser() -> Parser:
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     command = argv[0] if argv else ""
-    usage = {"brief": BRIEF_CMD, "check": CHECK_CMD, "report": REPORT_CMD}.get(
+    usage = {"voice": VOICE_CMD, "brief": BRIEF_CMD, "check": CHECK_CMD, "report": REPORT_CMD}.get(
         command, f"{BRIEF_CMD}\n  {CHECK_CMD}\n  {REPORT_CMD}"
     )
     try:

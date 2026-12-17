@@ -5,6 +5,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, S = 800, 450, 2
+OUT = (960, 540)
 FRAME_MS = 80
 STARE, YELL, SWARM, CALM = 20, 17, 19, 20
 TOTAL = STARE + YELL + SWARM + CALM
@@ -344,7 +345,7 @@ def frame(i):
         swarm(d, i - STARE - YELL)
     else:
         calm(d, i - STARE - YELL - SWARM)
-    return image.resize((W, H), Image.LANCZOS)
+    return image.resize(OUT, Image.LANCZOS)
 
 
 def icon(out):
@@ -360,9 +361,9 @@ def icon(out):
 
 def main(out):
     frames = [frame(i) for i in range(TOTAL)]
-    sheet = Image.new("RGB", (W, H * 4))
+    sheet = Image.new("RGB", (OUT[0], OUT[1] * 4))
     for k, i in enumerate((14, STARE + 6, STARE + YELL + 13, TOTAL - 8)):
-        sheet.paste(frames[i], (0, H * k))
+        sheet.paste(frames[i], (0, OUT[1] * k))
     palette = sheet.quantize(96, dither=Image.Dither.NONE)
     flat = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
     flat[0].save(out, save_all=True, append_images=flat[1:], duration=FRAME_MS, loop=0, optimize=True)

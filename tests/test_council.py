@@ -31,6 +31,28 @@ def run(argv):
     return code, out.getvalue(), err.getvalue()
 
 
+class VoiceTest(unittest.TestCase):
+    def test_prints_the_voice_and_the_exact_count(self):
+        code, out, _ = run(["voice", "--voters", "4"])
+        self.assertEqual(code, 0)
+        self.assertIn("# xQc, live", out)
+        self.assertIn("stage: end your turn now", out)
+        self.assertIn("**Agents: 4 voters, at most 4 reruns", out)
+        self.assertTrue(out.strip().endswith("Go? yes or no**"))
+
+    def test_go_keeps_the_count_and_does_not_ask(self):
+        code, out, _ = run(["voice", "--voters", "3", "--go"])
+        self.assertEqual(code, 0)
+        self.assertIn("**Agents: 3 voters, at most 3 reruns", out)
+        self.assertTrue(out.strip().endswith("You said go.**"))
+
+    def test_bad_count_names_the_command(self):
+        code, out, err = run(["voice", "--voters", "2"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("voice --voters 3", err)
+
+
 class TallyTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
