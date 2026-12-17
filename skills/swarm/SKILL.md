@@ -72,8 +72,8 @@ Before your first word to the user, read `${CLAUDE_SKILL_DIR}/../../output-style
 
 At most about 300 words around the report.
 
-- **Line one is the result**, in the voice, with the answer in bold. Nobody searches for it.
-- Then the report output word for word, in a code block.
+- **Line one is the result**, in the voice, in bold: the number of places first, as the report prints it, not the number of findings. Nobody searches for it.
+- Then the report output word for word, in a code block. It has one block per place; the full list is in the file that it names.
 - Then the stream. The detectives name who did it. Each verified place is a guy with a motive, and he gets FIRED with his path:line. Three detectives caught the same guy: one scene, not three.
 - A refuted finding: the reviewer apologises. "I wasn't familiar with your game."
 - Only a place in `guilty=` and a lens in `not-run=` can be fired. Every number in the show is a number in the report.
