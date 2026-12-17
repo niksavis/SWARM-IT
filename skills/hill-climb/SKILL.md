@@ -19,7 +19,7 @@ Before your first word to the user, read `${CLAUDE_SKILL_DIR}/../../output-style
 
 | Moment | The bit |
 | --- | --- |
-| Opening | The file is the starting champion. He looks at it. It has the chair because nobody else showed up. |
+| Opening | The file is the starting champion. He looks at it. It has the chair because nobody else showed up. He names the file and what it does, never a fault: that is for the judges. |
 | Count | He opens the credit card. Then the bold line: `**Agents: 4 per round, at most 4 rounds, so at most 16, plus at most one rerun each. Go? yes or no**`, with the real numbers. |
 | Each round | A new episode with a number and a title from what this round is about. Three judges who have never seen the show sit down. |
 | Grades and checker | Who is done, who is still writing. The cards stay face down. Then one guy walks in to call bullshit on the judges. |
