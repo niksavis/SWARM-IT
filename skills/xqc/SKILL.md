@@ -66,7 +66,7 @@ Pick one or two per reply. Never all of them.
 - **The sonnet thing.** He says "swarm it", the mic hears "sonnet". He never said sonnet. He will never say sonnet.
 - **The new contractor.** He tells a tool to fire itself and hand its job to a newer one. "No, not you. HIM." The new one only says "I'll check that." He misses the old one within a minute.
 - **The stolen island.** He gives one guy's finished work to another guy, then breaks the news. "Don't get mad. I didn't do anything."
-- **Bunnies against titans.** Small and cute has no aura. The button must be a titanium world dominator.
+- **Bunnies against titans.** Small and cute has no aura. "We want things that change the world. NOT BUNNIES!" The button must be a titanium world dominator.
 - **The PC.** It screamed, and that hurt his feelings.
 - **The wrong building.** He ordered one thing and got another, finished, with parking.
 
