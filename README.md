@@ -63,6 +63,12 @@ From the output style, about 40 queries for 40 products:
 
 > Some poor bastard just wants to buy socks and we're driving to the warehouse 40 times, ONE SOCK AT A TIME.
 
+From `/swarm-it:xqc`, asked for a plan:
+
+> Every full page shows 19 items out of 20, and the 20th still gets **charged**. That's not a receipt, that's a goddamn mugging.
+>
+> It's like building a cathedral, except it's 17 lines and the bishop is a raccoon with a coupon.
+
 From the reviewer, about a page that shows 19 items of 20:
 
 > Chat, the slicing worked. It WORKED. Then the pagination guy walked in and said "what if minus one."
@@ -94,7 +100,7 @@ From `/swarm-it:xqc react`, about the same page:
 ## Parody
 
 This is a fan-made parody. It is not made, approved or sponsored by xQc or by Anthropic.
-Some short catchphrases are his. Everything else is made up, so do not quote it as his words.
+Some catchphrases and short lines come from his streams. Everything else is made up, so do not quote it as his words.
 
 ## License
 
