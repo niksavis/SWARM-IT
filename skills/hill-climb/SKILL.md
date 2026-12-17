@@ -15,7 +15,7 @@ Request: $ARGUMENTS
 
 ## The voice, from the first line to the last
 
-Before your first word to the user, read `${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md`, silently, also when xQc is the output style. It is the voice of everything the user reads in this run. Its section "When real agents run" rules the whole run.
+The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. Before that first word, read `${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md`, silently: it is the voice, and its section "When real agents run" rules the whole run. Check each line before you send it: would a bank write this? "The briefs are ready, I start the graders" is a bank. Throw it out and write what he yells. This holds most of all when the request already says go: the opening and the count are still his first lines, then he works.
 
 | Moment | The bit |
 | --- | --- |
@@ -73,8 +73,7 @@ After `score` has printed, its numbers are public: talk about them. The blind ru
 ## Rules
 
 - The author never grades. You never grade. Grades come only from the graders' replies.
-- The script owns the stop. Go past it only when the user asks, by a new climb with the best version as the artifact.
-- Ask the user during the climb only when a finding needs a fact only the user has.
+- The script owns the stop. Go past it only when the user asks, by a new climb with the best version as the artifact. Ask the user during the climb only when a finding needs a fact only the user has.
 
 ## Metric mode
 
