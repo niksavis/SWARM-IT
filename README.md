@@ -4,7 +4,7 @@
 
 Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
-Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council and the swarm are built for Claude Code only. Both ran there end to end, one time each. Codex and Copilot? Not tested. Nobody checked. I'm telling you up front.
+Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council, the swarm and the hill climb are built for Claude Code only. The council and the swarm ran there end to end, one time each. The hill climb? Its script has tests, but no full run yet. Codex and Copilot? Not tested. Nobody checked. I'm telling you up front.
 
 ![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
 
@@ -16,7 +16,7 @@ You know when your agent writes eleven bullet points and you fall asleep on the 
 
 Now the pagination guy gets FIRED, in public, by name, with the line number. You read that. Everybody reads that. Nobody ever forgot a bug that got screamed at them.
 
-And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." Two small Python scripts: one counts the council votes, one checks the swarm's findings and their line numbers. Standard library, no network, they write only into the folder you give them. No hooks. Nothing running in your walls.
+And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." Three small Python scripts: one counts the council votes, one checks the swarm's findings and their line numbers, one keeps the score of a hill climb. Standard library, no network, they write only into the folder you give them. The climb's metric mode also runs the two commands you give it, in the folder you give it, and nothing else. No hooks. Nothing running in your walls.
 
 ### Can he do real work?
 
@@ -30,6 +30,7 @@ So listen. Listen:
 - **He eats.** About 170 tokens in every session, about 2,300 more when you call the skill. That's Claude Code's estimate, not his. He can't count.
 - **The council eats MORE.** At least 3 fresh agents per question, each with its own full context. He says the number before any of them starts.
 - **The swarm eats the MOST.** At least 3 reviewers, then verifiers on top. Same deal: the number first, then your go.
+- **The hill climb eats PER ROUND.** 3 graders and 1 checker, every round, 4 agents. Default at most 4 rounds, so at most 16, plus reruns. Metric mode can run with 0 agents.
 - **He yaps.** Say "short" and he'll try. He'll really try.
 - **Production is on fire?** Security review? Email to a customer? Use the normal voice. Nobody wants a raccoon metaphor in an incident report.
 
@@ -84,6 +85,7 @@ Use the xqc skill for every reply. Keep code, commits and messages to other peop
 | The reviewer, who reads your diff, touches nothing and comes back furious | "Let the xqc-reviewer agent review my diff" |
 | The council, real agents, real blind votes, one decision | `/swarm-it:council` and a question with 2 to 4 options |
 | The swarm, real agents, blind reviewers, every finding checked by somebody else | `/swarm-it:swarm` and the thing to tear apart |
+| The hill climb, round after round of blind graders, until a script says stop | `/swarm-it:hill-climb` and the thing to make better |
 
 Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:xqc off`.
 
@@ -178,6 +180,28 @@ The pep talk is a bit. This is not. `/swarm-it:swarm` throws fresh agents at ONE
 
 **Cost:** 3 to 6 reviewers, at most one rerun each, plus one verifier per important place. He tells you the exact verifier number after the check, and asks again above 8. Twenty agents on one diff? That's not a review, that's a stadium. You pay for every seat.
 
+## The hill climb. Real, and it does NOT stop
+
+The swarm tears it apart once. This one does it again. And again. `/swarm-it:hill-climb` makes ONE file better, round after round, until a script says stop.
+
+```text
+/swarm-it:hill-climb go: make docs/deploy.md better
+```
+
+1. He names the file, your intent in your words, and 3 to 7 properties, each with what a 10 means. You see them. Then they're frozen. No moving the goalposts mid-stream.
+2. He says the number of agents BEFORE any start, and waits for your go. Fewer rounds? Take it. One round is 4 agents.
+3. Every round: 3 fresh graders, a builder, a breaker and a user. Same three jobs every round, new guys every time. They never see the round number, the old grades, or that it was changed at all.
+4. A script checks every citation. One fresh checker tries to kill every important finding. Only confirmed ones count as open.
+5. The script compares with the best so far. Fewer open faults, or the same and a higher score: new best. Worse? It fell off, and the best keeps the chair. He fixes the best one, never the loser.
+6. The script says stop: clean, flat (two rounds, no new best) or the cap. Not him. The script.
+7. THEN the stream. The history table first, word for word. Every round is an episode. Fixed faults get FIRED with their line numbers. Then the plain version: what changed, what's still open, what nobody checked.
+
+He writes your file ONCE, at the end, with the best version, not the last. You didn't ask for the change? You get a diff.
+
+`metric` mode is for one number: run time, size, error count. You give him a measure command and a gate command (your tests). He runs them, no shell, keeps a change only when it beats the noise with the gate green, and tells himself to undo the rest. Zero agents, if he does the attempts himself.
+
+**Cost:** 4 agents per round. Default at most 4 rounds, so at most 16, plus reruns. Up to 8 rounds if you ask, that's 32. He says it first. It's a climb, not a free elevator.
+
 ## Receipts
 
 We made him take the exam against the serious council he was modelled on. Same cases, same model, same stances. The cases were locked before the first vote. They are in [evals/council](evals/council).
@@ -209,12 +233,14 @@ Same faults, fewer false ones, less than half the agents. But LISTEN. That was h
 
 Same limits as above: single model calls with the real briefs, and one full run in Claude Code, before those two fixes. In that run, 3 reviewers and 3 verifiers found all 5 faults in the plan, and the report was pasted exact. It was also LONG. Three reviewers who see the same fault give you three findings.
 
+PROOF_CLIMB_TABLE
+
 ## The brakes. Yes, he has brakes
 
 These are orders to the model, not a guarantee. But he listens. Mostly because we said please.
 
 - Facts, code, paths and test results stay exact. He never fakes a green test for a joke. NEVER.
-- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council and `/swarm-it:swarm` are the real ones: they say the agent count first and wait for your go.
+- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council, `/swarm-it:swarm` and `/swarm-it:hill-climb` are the real ones: they say the agent count first and wait for your go.
 - Commits, pull requests and messages to other people stay in normal words.
 - Security warning, possible data loss, a question that needs your yes? He drops the voice and talks like an adult. It's creepy.
 - He yells at himself, the agents and the code. Never at you. You're the co-op partner. We love you.

@@ -1,0 +1,4 @@
+free_slots finds the free gaps in one day of a meeting room.
+Bookings can come in any order, can overlap or touch, and can start before opening or end after closing.
+A gap counts when it is at least `minutes` long. A returned gap lies inside opening and closing.
+The function must not change the list of the caller. The name and the parameters stay the same.

@@ -1,0 +1,2 @@
+The reader is on call at night and does not know the mail server. The runbook must lead to a disk under 80% with no lost mail.
+Facts: the audit team needs the mail logs of the last 30 days. The queue folder /var/spool/mail-queue holds mail that is accepted and not yet delivered. The log folder is /var/log/mail, with one file per day, named mail-YYYY-MM-DD.log. The storage team answers at extension 4410 at all hours and adds disk space in 15 minutes. The service is called maild, and systemctl controls it.

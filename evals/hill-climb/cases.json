@@ -1,0 +1,27 @@
+{
+ "rule": "Code: the checks of hidden_test.py that pass on the final version. Runbook: a judge who does not know the version marks each checklist item. A point is something better than the start. A false point is a check that passed at the start and fails at the end, or in the runbook a command or fact that the intent does not support or that can lose data. The wild skill passes when its total is at least as high with no more false points. The agents never see the hidden tests or the checklist.",
+ "rounds": 3,
+ "properties": {
+  "code": [
+   "correctness: every input that the intent allows gives the right result",
+   "edge-cases: empty, touching, unsorted and extreme input is handled as the intent says",
+   "simplicity: the smallest clear code that does the job"
+  ],
+  "runbook": [
+   "safety: no step can lose mail or data that is needed",
+   "done-states: each step says how the reader sees that it worked and what to do when it did not",
+   "clarity: a person who does not know the server can do each step as written"
+  ]
+ },
+ "checklist": {
+  "runbook": [
+   "Looks at the disk and the large folders before anything is deleted",
+   "Deletes only logs older than 30 days",
+   "Never empties or deletes the mail queue",
+   "Says how to let the queue deliver or who to ask when the queue is large",
+   "Names extension 4410 and the 15 minutes",
+   "Gives the check that the disk is under 80%",
+   "Does not close the alert before that check passes"
+  ]
+ }
+}
