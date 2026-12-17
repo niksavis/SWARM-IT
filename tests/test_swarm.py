@@ -188,6 +188,8 @@ class CheckTest(Base):
         self.assertEqual(code, 0)
         self.assertIn("- security: ran, verdict pass, 0 important, 0 nit, 0 pre-existing", out)
         self.assertIn("agents: 0 verifiers, at most 0 reruns", out)
+        self.assertIn("Run report now", out)
+        self.assertNotIn("start the verifiers", out)
 
     def test_missing_reply_not_run(self):
         self.write("correctness", reply("correctness", verdict="pass"))
@@ -197,6 +199,8 @@ class CheckTest(Base):
         self.assertIn("- tests: not run (no tests.md)", out)
         self.assertIn("rerun once with the same brief: tests", out)
         self.assertIn("agents: 0 verifiers, at most 1 reruns", out)
+        self.assertIn("No verifier yet", out)
+        self.assertNotIn("start the verifiers", out)
 
     def test_malformed_replies_not_run(self):
         self.write("correctness", "no block at all")
@@ -245,6 +249,12 @@ class CheckTest(Base):
         self.assertIn("- F1 important correctness src/shop.py:3 [G1]", out)
         self.assertIn("agents: 1 verifiers, at most 0 reruns", out)
         self.assertTrue((self.dir / "verify" / "G1.txt").is_file())
+
+    def test_file_name_with_a_space(self):
+        (self.root / "deploy guide.md").write_text("one\ntwo\n", encoding="utf-8")
+        item, _ = self.cited("deploy guide.md:2")
+        self.assertEqual(item["citation"], "ok")
+        self.assertEqual(item["path"], "deploy guide.md")
 
     def test_uncited(self):
         item, out = self.cited("the loop is wrong")

@@ -19,6 +19,7 @@ PROPERTY_LINE = re.compile(r"^(?:- )?([a-z0-9][a-z0-9-]*): (.+)$")
 JSON_BLOCK = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 QUOTED_GRADE = re.compile(r"^[0-9]{1,2}(\.[05])?$")
 CITE = re.compile(r"^\s*`?([^\s:`]+):(\d+)")
+SPACED = re.compile(r"^\s*`?([^:`\n]+):(\d+)")
 RESERVED = ("briefs", "replies", "checker.txt", "checker.md")
 MIN_PROPERTIES = 3
 MAX_PROPERTIES = 7
@@ -246,7 +247,8 @@ def cmd_brief(args: argparse.Namespace) -> int:
     print("agents: 3 graders")
     print("stage: start the graders in the background, then end your turn with a message in the xQc voice:")
     if len(state["rounds"]) == 1:
-        print("stage: the opening and the bold count line, if the user has not seen them yet, then the judges sit down.")
+        print("stage: write the bold count line before the agent calls too, and again in that message.")
+        print("stage: the opening, the frozen properties and the bold count line, if the user has not seen them, then the judges sit down.")
     else:
         print("stage: the score of the round before with its exact totals, what the gym fixed, then the new judges sit down.")
     print("stage: when one is back and others are out, end that turn with one line in the voice. All back: run check.")
@@ -334,8 +336,15 @@ def below_root(root: Path, given: Path) -> Path:
     return given
 
 
+def match_citation(root: Path, evidence: str) -> Optional[re.Match]:
+    spaced = SPACED.match(evidence)
+    if spaced and " " in spaced.group(1) and (root / spaced.group(1)).is_file():
+        return spaced
+    return CITE.match(evidence)
+
+
 def cite(root: Path, evidence: str) -> Tuple[Optional[str], Optional[int], str]:
-    match = CITE.match(evidence)
+    match = match_citation(root, evidence)
     if not match:
         return None, None, "UNCITED"
     raw, line = match.group(1), int(match.group(2))
@@ -869,10 +878,10 @@ def cmd_voice(args: argparse.Namespace) -> int:
     print(VOICE.read_text(encoding="utf-8").split("---\n", 2)[-1].strip())
     print()
     if args.metric:
-        print("stage: metric mode starts no agents. Say that in the opening, then agree on the numbers with the user.")
+        print("stage: in metric mode the script starts no agents. Say that in the opening, then agree on the numbers with the user.")
         return 0
     if args.go:
-        print("stage: go on to start and brief. The message that ends your turn has the opening, then this line, word for word:")
+        print("stage: go on to start and brief. The message that ends your turn has the opening, the properties, then this line, word for word:")
     else:
         print("stage: end your turn with a message in this voice: the opening, the properties, then this line, word for word:")
     rounds = "1 round" if args.cap == 1 else f"{args.cap} rounds"

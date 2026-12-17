@@ -285,6 +285,17 @@ class CheckTest(Base):
         text = reply("breaker", grades(5))
         self.assertIn("under 8 with no finding", self.bad(None, text))
 
+    def test_artifact_name_with_a_space_is_checked(self):
+        spaced = self.top / "deploy guide.md"
+        spaced.write_text(CODE, encoding="utf-8")
+        self.artifact, self.dir = spaced, self.top / "spaced"
+        self.start()
+        run(["brief", "--dir", str(self.dir)])
+        self.answer(5, [finding("deploy guide.md:3")])
+        code, out, _ = self.check()
+        self.assertEqual(code, 0)
+        self.assertIn("agents: 1 checker", out)
+
     def test_one_checker_brief_for_cited_important(self):
         self.answer(findings=[
             finding("shop.py:3"),

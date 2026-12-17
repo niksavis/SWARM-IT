@@ -11,6 +11,7 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 LENS_LINE = re.compile(r"^- ([a-z0-9][a-z0-9-]*): (.+)$")
 JSON_BLOCK = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 CITE = re.compile(r"^\s*`?([^\s:`]+):(\d+)")
+SPACED = re.compile(r"^\s*`?([^:`\n]+):(\d+)")
 GROUP = re.compile(r"^G[0-9]+$")
 MIN_LENSES = 3
 MAX_LENSES = 6
@@ -144,6 +145,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
         "then at most one verifier per important place; check prints the exact number"
     )
     print("stage: start the reviewers in the background, all in one message. Then end your turn with a message in the xQc voice:")
+    print("stage: write the bold count line before the agent calls too, and again in that message.")
     print("stage: the opening and the bold count line, if the user has not seen them yet, then the reviewers walk in.")
     print("stage: when one is back and others are out, end that turn with one line in the voice. All back: run check.")
     return 0
@@ -200,8 +202,15 @@ def below_root(root: Path, given: Path) -> Path:
     return given
 
 
+def match_citation(root: Path, evidence: str) -> Optional[re.Match]:
+    spaced = SPACED.match(evidence)
+    if spaced and " " in spaced.group(1) and (root / spaced.group(1)).is_file():
+        return spaced
+    return CITE.match(evidence)
+
+
 def cite(root: Path, evidence: str) -> Tuple[Optional[str], Optional[int], str]:
-    match = CITE.match(evidence)
+    match = match_citation(root, evidence)
     if not match:
         return None, None, "UNCITED"
     raw, line = match.group(1), int(match.group(2))
@@ -386,11 +395,15 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"verdicts: {verdicts}")
     reruns = [row["lens"] for row in rows if row["status"] != "ran"]
     print(f"agents: {len(groups)} verifiers, at most {len(reruns)} reruns")
-    print("stage: start the verifiers in the background, then end your turn with a message in the xQc voice:")
-    print("stage: what the check did to the detectives, and the exact agent number in bold.")
     if reruns:
+        print("stage: rerun these lenses in the background and end your turn with one line in the xQc voice. No verifier yet.")
         print(f"rerun once with the same brief: {', '.join(reruns)}")
         return 1
+    if groups:
+        print("stage: start the verifiers in the background, then end your turn with a message in the xQc voice:")
+        print("stage: what the check did to the detectives, and the exact agent number in bold.")
+    else:
+        print("stage: nothing to verify and nobody to wait for. Run report now.")
     return 0
 
 

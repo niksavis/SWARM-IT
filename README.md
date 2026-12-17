@@ -16,7 +16,7 @@ You know when your agent writes eleven bullet points and you fall asleep on the 
 
 Now the pagination guy gets FIRED, in public, by name, with the line number. You read that. Everybody reads that. Nobody ever forgot a bug that got screamed at them.
 
-And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." Three small Python scripts: one counts the council votes, one checks the swarm's findings and their line numbers, one keeps the score of a hill climb. Standard library, no network, they write only into the folder you give them. The climb's metric mode also runs the two commands you give it, in the folder you give it, and nothing else. No hooks. Nothing running in your walls.
+And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." Three small Python scripts: one counts the council votes, one checks the swarm's findings and their line numbers, one keeps the score of a hill climb. Standard library, no network, they write only into the folder you give them, and the hill climb writes the one file you name, once, at the end. The climb's metric mode also runs the two commands you give it, in the folder you give it, and nothing else. No hooks. Nothing running in your walls.
 
 ### Can he do real work?
 
@@ -152,7 +152,7 @@ The meeting mode is a bit. This one is not. `/swarm-it:council` decides ONE clos
 ```
 
 1. You give one question, 2 to 4 options and the facts. Open question? He turns it into options and shows you first.
-2. He says the exact number of agents BEFORE any start, and waits for your go. 3 voters, or 5 for a decision you can't undo. Plus at most one rerun each. Plus 1 fact-checker when the winning reason rests on a number.
+2. He says the exact number of agents BEFORE any start, and waits for your go. Your request already says "go"? Then he doesn't wait, and you can see the number right after they start. 3 voters, or 5 for a decision you can't undo. Plus at most one rerun each. Plus 1 fact-checker when the winning reason rests on a number.
 3. A script writes one brief per voter. Every voter gets a different stance (user, safety, skeptic, ...) and never sees another vote, or his opinion.
 4. The script counts. A winner needs a majority of ALL voters. A missing or broken vote counts against every option. No majority? You decide. He doesn't invent a winner.
 5. He streams the whole thing, first line to last. The voters walk in, the booth door closes, he has NO idea what they voted. Then the finale: the result in line one, the count word for word. Then the losing option gets FIRED, the winner gets a chair, and the dissent is chat. Then the plain version: decision, strongest dissent, what would make it wrong.
@@ -170,7 +170,7 @@ The pep talk is a bit. This is not. `/swarm-it:swarm` throws fresh agents at ONE
 ```
 
 1. He names the thing, what it is supposed to do, and 3 to 6 lenses: correctness, security, tests, facts, wording, ... One lens per reviewer.
-2. He says the number of agents BEFORE any start, and waits for your go. Below 3? That's one guy reviewing, and he says so.
+2. He says the number of agents BEFORE any start, and waits for your go. Your request already says "go"? Then he doesn't wait, and you can see the number right after they start. Below 3? That's one guy reviewing, and he says so.
 3. A script writes one brief per lens. Every reviewer reads it for the first time and never sees another reply. Every finding needs a `path:line`.
 4. The script checks every citation. The file has to exist, inside your folder, with that line. A fake line number never gets verified. A missing reply is "not run", never a pass.
 5. Fresh verifiers, who did not write the findings, try to kill every important one. Confirmed, refuted or unclear. No verdict? Unverified.
@@ -189,7 +189,7 @@ The swarm tears it apart once. This one does it again. And again. `/swarm-it:hil
 ```
 
 1. He names the file, your intent in your words, and 3 to 7 properties, each with what a 10 means. You see them. Then they're frozen. No moving the goalposts mid-stream.
-2. He says the number of agents BEFORE any start, and waits for your go. Fewer rounds? Take it. One round is 4 agents.
+2. He says the number of agents BEFORE any start, and waits for your go. Your request already says "go"? Then he doesn't wait, and you can see the number right after they start. Fewer rounds? Take it. One round is 4 agents.
 3. Every round: 3 fresh graders, a builder, a breaker and a user. Same three jobs every round, new guys every time. They never see the round number, the old grades, or that it was changed at all.
 4. A script checks every citation. One fresh checker tries to kill every important finding. Only confirmed ones count as open.
 5. The script compares with the best so far. Fewer open faults, or the same and a higher score: new best. Worse? It fell off, and the best keeps the chair. He fixes the best one, never the loser.
@@ -252,7 +252,7 @@ There were still 6 false points in those runbooks, so READ what he gives you. Me
 These are orders to the model, not a guarantee. But he listens. Mostly because we said please.
 
 - Facts, code, paths and test results stay exact. He never fakes a green test for a joke. NEVER.
-- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council, `/swarm-it:swarm` and `/swarm-it:hill-climb` are the real ones: they say the agent count first and wait for your go.
+- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council, `/swarm-it:swarm` and `/swarm-it:hill-climb` are the real ones: they say the agent count first and wait for your go, unless you already said go.
 - Commits, pull requests and messages to other people stay in normal words.
 - Security warning, possible data loss, a question that needs your yes? He drops the voice and talks like an adult. It's creepy.
 - He yells at himself, the agents and the code. Never at you. You're the co-op partner. We love you.
