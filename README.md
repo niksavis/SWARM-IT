@@ -153,7 +153,7 @@ The meeting mode is a bit. This one is not. `/swarm-it:council` decides ONE clos
 2. He says the exact number of agents BEFORE any start, and waits for your go. 3 voters, or 5 for a decision you can't undo. Plus at most one rerun each. Plus 1 fact-checker when the winning reason rests on a number.
 3. A script writes one brief per voter. Every voter gets a different stance (user, safety, skeptic, ...) and never sees another vote, or his opinion.
 4. The script counts. A winner needs a majority of ALL voters. A missing or broken vote counts against every option. No majority? You decide. He doesn't invent a winner.
-5. THEN the stream. The count goes first, word for word. Then the losing option gets FIRED, the winner gets a chair, and the dissent is chat. Then the plain version: decision, strongest dissent, what would make it wrong.
+5. He streams the whole thing, first line to last. The voters walk in, the booth door closes, he has NO idea what they voted. Then the finale: the result in line one, the count word for word. Then the losing option gets FIRED, the winner gets a chair, and the dissent is chat. Then the plain version: decision, strongest dissent, what would make it wrong.
 
 **Cost:** at least 3 agents, at most 5 voters + 5 reruns + 1 fact-checker = 11. Each one is a full agent. Eleven agents to pick a lunch spot? Open the credit card. It's drained.
 
@@ -172,7 +172,7 @@ The pep talk is a bit. This is not. `/swarm-it:swarm` throws fresh agents at ONE
 3. A script writes one brief per lens. Every reviewer reads it for the first time and never sees another reply. Every finding needs a `path:line`.
 4. The script checks every citation. The file has to exist, inside your folder, with that line. A fake line number never gets verified. A missing reply is "not run", never a pass.
 5. Fresh verifiers, who did not write the findings, try to kill every important one. Confirmed, refuted or unclear. No verdict? Unverified.
-6. THEN the stream. The report goes first, word for word. Each verified place is a guy with a motive and he gets FIRED with his line number. A refuted reviewer says sorry. Then the plain version: what to fix first, what nobody checked.
+6. He streams the whole hunt, first line to last, and the evidence bag stays closed until the script is done. Then the finale: the result in line one, the report word for word, one block per guilty place. Each verified place is a guy with a motive and he gets FIRED with his line number. A refuted reviewer says sorry. Then the plain version: what to fix first, what nobody checked.
 
 `fix` mode fixes the verified ones after the show. `break` mode makes them prove each bug with a command they ran.
 

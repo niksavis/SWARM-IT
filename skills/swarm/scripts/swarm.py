@@ -396,6 +396,41 @@ def read_verdicts(path: Path, group: str, ids: List[str]) -> Tuple[Dict[str, dic
     return found, ""
 
 
+SAME = re.compile(r"\bsame (?:defect|fault|bug|issue|problem) as (F\d+)\b(?!,? (?:plus|and|but))", re.IGNORECASE)
+
+
+def same_as(finding: dict, results: Dict[str, dict], members: List[dict]) -> Optional[str]:
+    match = SAME.search(results[finding["id"]]["why"] or "")
+    if match and match.group(1) != finding["id"] and match.group(1) in {f["id"] for f in members}:
+        return match.group(1)
+    return None
+
+
+def place_lines(members: List[dict], results: Dict[str, dict]) -> List[str]:
+    same = {f["id"]: same_as(f, results, members) for f in members}
+    copies = {fid: root for fid, root in same.items() if root and not same[root]}
+    hits = {f["id"]: list(copies.values()).count(f["id"]) for f in members}
+    first = max(members, key=lambda f: hits[f["id"]])
+    copies.pop(first["id"], None)
+    lines = finding_lines(first, members, results)
+    for finding in members:
+        if finding is not first and finding["id"] not in copies:
+            lines.append(f"  also {finding['id']} {place(finding)}: {finding['claim']}")
+            lines.append(f"    fix: {finding['fix'] or 'none given'}")
+    if copies:
+        lines.append(f"  same fault again: {', '.join(copies)}")
+    return lines
+
+
+def finding_lines(finding: dict, members: List[dict], results: Dict[str, dict]) -> List[str]:
+    return [
+        f"- {finding['id']} {place(finding)}: {finding['claim']}",
+        f"  fix: {finding['fix'] or 'none given'}",
+        f"  lenses: {', '.join(sorted({f['lens'] for f in members}))}",
+        f"  why: {results[finding['id']]['why'] or 'none given'}",
+    ]
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     base = args.dir.resolve()
     state_path = base / "findings.json"
@@ -425,14 +460,24 @@ def cmd_report(args: argparse.Namespace) -> int:
     refuted = [f for f in important if results.get(f["id"], {}).get("verdict") == "refuted"]
     open_ = [f for f in important if f not in confirmed and f not in refuted]
     minor = [f for f in findings if f["severity"] != "important"]
-    print("verified important:")
+    by_group = {group: [f for f in confirmed if f["group"] == group] for group in groups}
+    spots = [members for members in by_group.values() if members]
+    full = ["verified important:"]
     for finding in confirmed:
-        result = results[finding["id"]]
-        lenses = sorted({f["lens"] for f in confirmed if f["group"] == finding["group"]})
-        print(f"- {finding['id']} {place(finding)}: {finding['claim']}")
-        print(f"  fix: {finding['fix'] or 'none given'}")
-        print(f"  lenses: {', '.join(lenses)}")
-        print(f"  why: {result['why'] or 'none given'}")
+        full += finding_lines(finding, by_group[finding["group"]], results)
+    full += ([] if confirmed else ["- none"]) + ["", "all findings:"]
+    for finding in findings:
+        verdict = results.get(finding["id"], {}).get("verdict", "unverified" if finding["severity"] == "important" else "not checked")
+        full.append(f"- {finding['id']} {finding['lens']} {finding['severity']} {place(finding)} [{verdict}]: {finding['claim']}")
+        full.append(f"  fix: {finding['fix'] or 'none given'}")
+    full_path = base / "all-findings.txt"
+    full_path.write_text("\n".join(full) + "\n", encoding="utf-8")
+    print(f"places with a verified important fault: {len(spots)} (from {len(confirmed)} findings)")
+    print(f"full list of findings: {full_path}")
+    print()
+    print("verified important:")
+    for members in spots:
+        print("\n".join(place_lines(members, results)))
     if not confirmed:
         print("- none")
     print()
@@ -461,11 +506,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         print(f"- {finding['id']} {finding['severity']} {place(finding)}: {finding['claim']}")
     if not minor:
         print("- none")
-    guilty = []
-    for group in groups:
-        first = next((f for f in confirmed if f["group"] == group), None)
-        if first:
-            guilty.append(place(first))
+    guilty = [place(members[0]) for members in spots]
     not_run = [row["lens"] for row in rows if row["status"] == "not run"]
     inconclusive = [row["lens"] for row in rows if row["status"] == "inconclusive"]
     unverified = [f for f in open_ if f["id"] not in results]
