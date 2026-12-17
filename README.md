@@ -1,14 +1,12 @@
 # SWARM IT! 🐝
 
-<img src=".claude-plugin/icon.png" alt="A green energy drink can that screams" width="160">
+<img src="docs/xqc.gif" alt="A cartoon streamer stares at an agent that fixed the login by deleting it, yells at the screen, a swarm of angry robots floods the room under the words SWARM IT!, and then he gives one robot his chair." width="800">
+
+A cartoon, drawn by [a script](docs/xqc_gif.py). A parody. He has nothing to do with it and nobody asked him.
 
 Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
 Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council and the swarm are built for Claude Code only. Both ran there end to end, one time each. Codex and Copilot? Not tested. Nobody checked. I'm telling you up front.
-
-![A cartoon streamer stares at an agent that fixed the login by deleting it, yells at the screen, a swarm of angry robots floods the room under the words SWARM IT!, and then he gives one robot his chair.](docs/xqc.gif)
-
-A cartoon, drawn by [a script](docs/xqc_gif.py). A parody. He has nothing to do with it and nobody asked him.
 
 ![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
 

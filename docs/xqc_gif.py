@@ -347,6 +347,17 @@ def frame(i):
     return image.resize((W, H), Image.LANCZOS)
 
 
+def icon(out):
+    side = 1024
+    image = Image.new("RGB", (side * S, side * S), YELLOW)
+    d = ImageDraw.Draw(image)
+    for k in range(16):
+        a, b = (k * 2 - 0.5) * math.pi / 16, (k * 2 + 0.5) * math.pi / 16
+        d.polygon([(side, side), (side + 3000 * math.cos(a), side + 3000 * math.sin(a)), (side + 3000 * math.cos(b), side + 3000 * math.sin(b))], fill=(255, 176, 46))
+    him(d, 510, 484, 3.2, 0.1, 1.0, "angry", sway=14, look=3)
+    image.resize((side, side), Image.LANCZOS).save(out, optimize=True)
+
+
 def main(out):
     frames = [frame(i) for i in range(TOTAL)]
     sheet = Image.new("RGB", (W, H * 4))
@@ -358,4 +369,5 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "docs/xqc.gif")
+    target = sys.argv[1] if len(sys.argv) > 1 else "docs/xqc.gif"
+    icon(target) if target.endswith(".png") else main(target)
