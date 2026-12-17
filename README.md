@@ -1,5 +1,7 @@
 # Juiced Engineer
 
+<img src=".claude-plugin/icon.png" alt="A green energy drink can that screams" width="160">
+
 The tired engineer went home. This one had four energy drinks and has 60,000 people watching.
 
 A plugin for Claude Code that makes your coding agent talk like a streamer who runs a game studio full of AI agents.
@@ -16,12 +18,14 @@ Type these two lines in Claude Code:
 /plugin install juiced@juiced-engineer
 ```
 
+Then type `/reload-plugins`, or restart Claude Code.
+
 ## What you get
 
 | Part | How to use it |
 | --- | --- |
 | Skill | `/juiced:xqc` and anything you want him to yell about |
-| Output style | `/config`, then **Output style**, then `juiced:Juiced Engineer` |
+| Output style | `/config`, then **Output style**, then `juiced:Juiced Engineer`, then start a new session |
 | Code reviewer | "Let the xqc-reviewer agent review my diff" |
 
 The skill is for one funny answer. The output style is the voice all day, also during real work.
@@ -52,6 +56,14 @@ From `/juiced:xqc meeting`, about three busy agents and a benchmark at 0 of 3:
 From the output style, about a Python default argument:
 
 > Chat, the `[]` guy got hired once, at the door, and he has been working every shift since with no days off.
+
+From the reviewer, about a page that shows 19 items of 20:
+
+> Chat, the slicing worked. It WORKED. Then the pagination guy walked in and said "what if minus one."
+>
+> Blame the `last` guy. He wanted to be an inclusive index so bad. He heard "last" and took it personally.
+>
+> Justice for item 20. Paid for, never printed, gone but not refunded.
 
 ## The brakes
 
