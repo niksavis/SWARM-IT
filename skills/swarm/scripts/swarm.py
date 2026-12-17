@@ -21,6 +21,7 @@ CHECKS = ("confirmed", "refuted", "unclear")
 LENSES = Path(__file__).resolve().parent.parent / "lenses.md"
 SCRIPT = "python3 -B ${CLAUDE_SKILL_DIR}/scripts/swarm.py"
 BRIEF_CMD = f"{SCRIPT} brief --question FILE --lenses a,b,c --root ROOT --dir DIR"
+VOICE_CMD = f"{SCRIPT} voice --lenses 3 [--go]"
 CHECK_CMD = f"{SCRIPT} check --lenses a,b,c --root ROOT --dir DIR"
 REPORT_CMD = f"{SCRIPT} report --dir DIR"
 
@@ -142,6 +143,9 @@ def cmd_brief(args: argparse.Namespace) -> int:
         f"agents: {len(lenses)} reviewers, at most {len(lenses)} reruns, "
         "then at most one verifier per important place; check prints the exact number"
     )
+    print("stage: start the reviewers in the background, all in one message. Then end your turn with a message in the xQc voice:")
+    print("stage: the opening and the bold count line, if the user has not seen them yet, then the reviewers walk in.")
+    print("stage: when one is back and others are out, end that turn with one line in the voice. All back: run check.")
     return 0
 
 
@@ -288,6 +292,32 @@ def group_findings(findings: List[dict]) -> Dict[str, List[dict]]:
     return groups
 
 
+VOICE = Path(__file__).resolve().parents[3] / "output-styles" / "xqc.md"
+
+
+def voice_text() -> str:
+    if not VOICE.is_file():
+        raise SystemExit("swarm: the voice file output-styles/xqc.md of the plugin is missing; install the plugin again")
+    return VOICE.read_text(encoding="utf-8").split("---\n", 2)[-1].strip()
+
+
+def cmd_voice(args: argparse.Namespace) -> int:
+    if not 3 <= args.lenses <= 6:
+        raise UsageError(f"--lenses must be 3 to 6, not {args.lenses}")
+    end = "You said go." if args.go else "Go? yes or no"
+    print(voice_text())
+    print()
+    if args.go:
+        print("stage: go on to the brief. The message that ends your turn has the opening, then this line, word for word:")
+    else:
+        print("stage: end your turn now with a message in this voice: the opening, then this line, word for word:")
+    print(
+        f"**Agents: {args.lenses} reviewers, at most {args.lenses} reruns, then at most 1 verifier per important "
+        f"place. I say the exact verifier number before they start. {end}**"
+    )
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     lenses = lens_list(args.lenses)
     root = root_dir(args.root)
@@ -356,6 +386,8 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"verdicts: {verdicts}")
     reruns = [row["lens"] for row in rows if row["status"] != "ran"]
     print(f"agents: {len(groups)} verifiers, at most {len(reruns)} reruns")
+    print("stage: start the verifiers in the background, then end your turn with a message in the xQc voice:")
+    print("stage: what the check did to the detectives, and the exact agent number in bold.")
     if reruns:
         print(f"rerun once with the same brief: {', '.join(reruns)}")
         return 1
@@ -535,6 +567,10 @@ def parser() -> Parser:
     brief.add_argument("--root", type=Path, required=True)
     brief.add_argument("--dir", type=Path, required=True)
     brief.set_defaults(run=cmd_brief)
+    voice = sub.add_parser("voice")
+    voice.add_argument("--lenses", type=int, required=True)
+    voice.add_argument("--go", action="store_true")
+    voice.set_defaults(run=cmd_voice)
     check = sub.add_parser("check")
     check.add_argument("--lenses", required=True)
     check.add_argument("--root", type=Path, required=True)
@@ -549,7 +585,7 @@ def parser() -> Parser:
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     command = argv[0] if argv else ""
-    usage = {"brief": BRIEF_CMD, "check": CHECK_CMD, "report": REPORT_CMD}.get(
+    usage = {"voice": VOICE_CMD, "brief": BRIEF_CMD, "check": CHECK_CMD, "report": REPORT_CMD}.get(
         command, f"{BRIEF_CMD}\n  {CHECK_CMD}\n  {REPORT_CMD}"
     )
     try:

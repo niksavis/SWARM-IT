@@ -14,6 +14,7 @@ SIZES = (3, 5)
 STANCES = Path(__file__).resolve().parent.parent / "stances.md"
 SCRIPT = "python3 -B ${CLAUDE_SKILL_DIR}/scripts/council.py"
 BRIEF_CMD = f"{SCRIPT} brief --question FILE --options a,b --voters user,safety,skeptic --dir DIR"
+VOICE_CMD = f"{SCRIPT} voice --voters 3 [--go]"
 TALLY_CMD = f"{SCRIPT} tally --voters user,safety,skeptic --options a,b --dir DIR/votes"
 
 
@@ -125,6 +126,9 @@ def cmd_brief(args: argparse.Namespace) -> int:
         print(f"brief: {path}")
     print(f"votes: {votes}")
     print(f"agents: {len(voters)} voters, at most {len(voters)} reruns")
+    print("stage: start the voters in the background, all in one message. Then end your turn with a message in the xQc voice:")
+    print("stage: the opening and the bold count line, if the user has not seen them yet, then the voters walk in.")
+    print("stage: when one is back and others are out, end that turn with one line in the voice. All back: run tally.")
     return 0
 
 
@@ -153,6 +157,29 @@ def read_vote(folder: Path, voter: str, options: List[str]) -> Tuple[Optional[di
     return data, ""
 
 
+VOICE = Path(__file__).resolve().parents[3] / "output-styles" / "xqc.md"
+
+
+def voice_text() -> str:
+    if not VOICE.is_file():
+        raise SystemExit("council: the voice file output-styles/xqc.md of the plugin is missing; install the plugin again")
+    return VOICE.read_text(encoding="utf-8").split("---\n", 2)[-1].strip()
+
+
+def cmd_voice(args: argparse.Namespace) -> int:
+    if not 3 <= args.voters <= 5:
+        raise UsageError(f"--voters must be 3 to 5, not {args.voters}")
+    end = "You said go." if args.go else "Go? yes or no"
+    print(voice_text())
+    print()
+    if args.go:
+        print("stage: go on to the brief. The message that ends your turn has the opening, then this line, word for word:")
+    else:
+        print("stage: end your turn now with a message in this voice: the opening, then this line, word for word:")
+    print(f"**Agents: {args.voters} voters, at most {args.voters} reruns, at most 1 fact-checker. {end}**")
+    return 0
+
+
 def cmd_tally(args: argparse.Namespace) -> int:
     voters, options = voters_and_options(args)
     folder = args.dir
@@ -165,6 +192,7 @@ def cmd_tally(args: argparse.Namespace) -> int:
             "move it out of the folder or add the voter to --voters"
         )
     results = {voter: read_vote(folder, voter, options) for voter in voters}
+    print("stage: the finale is in the xQc voice, line one is the result in bold. Show all below this line word for word.")
     print("votes:")
     for voter, (data, problem) in results.items():
         if data is None:
@@ -221,6 +249,10 @@ def parser() -> Parser:
     brief.add_argument("--voters", required=True)
     brief.add_argument("--dir", type=Path, required=True)
     brief.set_defaults(run=cmd_brief)
+    voice = sub.add_parser("voice")
+    voice.add_argument("--voters", type=int, required=True)
+    voice.add_argument("--go", action="store_true")
+    voice.set_defaults(run=cmd_voice)
     tally = sub.add_parser("tally")
     tally.add_argument("--voters", required=True)
     tally.add_argument("--options", required=True)
@@ -232,7 +264,7 @@ def parser() -> Parser:
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     command = argv[0] if argv else ""
-    usage = {"brief": BRIEF_CMD, "tally": TALLY_CMD}.get(command, f"{BRIEF_CMD}\n  {TALLY_CMD}")
+    usage = {"voice": VOICE_CMD, "brief": BRIEF_CMD, "tally": TALLY_CMD}.get(command, f"{BRIEF_CMD}\n  {TALLY_CMD}")
     try:
         args = parser().parse_args(argv)
         return args.run(args)

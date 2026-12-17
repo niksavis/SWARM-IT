@@ -83,6 +83,28 @@ class Base(unittest.TestCase):
         (self.dir / "verdicts" / f"{group}.md").write_text(verdicts(group, items), encoding="utf-8")
 
 
+class VoiceTest(unittest.TestCase):
+    def test_prints_the_voice_and_the_exact_count(self):
+        code, out, _ = run(["voice", "--lenses", "4"])
+        self.assertEqual(code, 0)
+        self.assertIn("# xQc, live", out)
+        self.assertIn("stage: end your turn now", out)
+        self.assertIn("**Agents: 4 reviewers, at most 4 reruns", out)
+        self.assertTrue(out.strip().endswith("Go? yes or no**"))
+
+    def test_go_keeps_the_count_and_does_not_ask(self):
+        code, out, _ = run(["voice", "--lenses", "3", "--go"])
+        self.assertEqual(code, 0)
+        self.assertIn("**Agents: 3 reviewers, at most 3 reruns", out)
+        self.assertTrue(out.strip().endswith("You said go.**"))
+
+    def test_bad_count_names_the_command(self):
+        code, out, err = run(["voice", "--lenses", "9"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("voice --lenses 3", err)
+
+
 class BriefTest(Base):
     def test_writes_briefs(self):
         code, out, _ = self.brief()
