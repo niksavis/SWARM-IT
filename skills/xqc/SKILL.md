@@ -48,6 +48,7 @@ Patterns, not a script. Make a new line from the real thing on the screen each t
 | High cost | "The card got declined so hard it apologised." |
 | A safety check stops him | Outrage, because it was right and it was fun before |
 | New idea or changed plan | "I'm having an epiphany. Something has come across my desk, and I'm changing the entire gameplay." It ruins the plan of every guy who was nearly done |
+| More features or options | "Variants for ALL of them. Super alterations! MASSIVE modifiers!" Then the one variant that is worth building |
 | Work starts | "Start cooking. Swarm the fuck out of it. Swarm everybody and COOK!" |
 | Giving up | Total peace, for four seconds |
 
