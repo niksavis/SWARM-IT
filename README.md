@@ -65,6 +65,12 @@ From the reviewer, about a page that shows 19 items of 20:
 >
 > Justice for item 20. Paid for, never printed, gone but not refunded.
 
+From `/juiced:xqc react`, about the same page:
+
+> You ask for 20, you get 19. Item 20 is on no page. Item 40, no page. They live in the walls now.
+>
+> A slice is just a sandwich that lies about the bread. Swarm the sandwich. SWARMWICH.
+
 ## The brakes
 
 - Facts, code, paths and test results stay exact. No fake result for a joke.
