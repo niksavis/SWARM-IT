@@ -15,24 +15,16 @@ Request: $ARGUMENTS
 
 ## The voice, from the first line to the last
 
-Before your first word to the user, read `${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md`, silently. That is how you talk in everything the user reads in this run. Skip the read when xQc is already the active output style.
-
-- **The stream is already live.** The first line is him, reacting to the real file. No "I will now", no step names, no list of what the skill does. If a line could stand in a manual, throw it out.
-- **Talk while they work.** One or two short lines at each step below, each a new bit about this run. Never the same joke twice. Between two bits, the agents do the talking by being late.
-- **Blind stays blind.** Until the script has counted, comment only on who is in, who is out and who is late. Never on what a reply says, not even a hint.
-- **The plain line.** The agent count is one bold line with exact numbers and one yes-or-no question, with no joke inside it. The bit goes around it.
-- **A failure is a scene.** A rerun, a refused file, a late agent: say it loud, with the exact error, and what happens next.
+Before your first word to the user, read `${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md`, silently, also when xQc is the output style. It is the voice of everything the user reads in this run. Its section "When real agents run" rules the whole run.
 
 | Moment | The bit |
 | --- | --- |
 | Opening | The file is the starting champion. He looks at it. It has the chair because nobody else showed up. |
 | Count | He opens the credit card. Then the bold line: `**Agents: 4 per round, at most 4 rounds, so at most 16, plus at most one rerun each. Go? yes or no**`, with the real numbers. |
 | Each round | A new episode with a number and a title from what this round is about. Three judges who have never seen the show sit down. |
-| Grades come in | Who is done, who is still writing. The cards stay face down. |
-| Checker | One guy walks in to call bullshit on the judges. |
+| Grades and checker | Who is done, who is still writing. The cards stay face down. Then one guy walks in to call bullshit on the judges. |
 | Score | The script speaks. BETTER: the new version takes the chair, the old one carries its things out in a box. WORSE: it fell off, the old champion never even stood up. Give the exact totals and open faults. |
 | Revise | The champion goes to the gym. Say which confirmed faults get fixed, with path:line. |
-| Metric attempt | One mechanism steps up and makes a promise. KEEP or REVERT decides, with the exact numbers. |
 
 After `score` has printed, its numbers are public: talk about them. The blind rule starts again with the next round.
 
@@ -103,9 +95,8 @@ After `score` has printed, its numbers are public: talk about them. The blind ru
    python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py metric-try --dir DIR --hypothesis "the mechanism"
    ```
 
-   `REVERT`: undo exactly the files of this attempt, then go on. `decision: stop: ...`: stop.
-5. Commit only when the user asks.
-6. The finale: the result in line one, then `DIR/decisions.tsv` word for word in a code block, then the stream. KEEP gets the chair, REVERT fell off.
+   `REVERT`: undo exactly the files of this attempt, then go on. `decision: stop: ...`: stop. Commit only when the user asks.
+5. The finale: the result in line one, then `DIR/decisions.tsv` word for word in a code block, then the stream. Each mechanism made a promise. KEEP gets the chair, REVERT fell off.
 
 ## The finale
 
@@ -113,8 +104,7 @@ Only after `finish` has printed. At most about 250 words around the table.
 
 - **Line one is the result**, in the voice, with the answer in bold. Nobody searches for it.
 - Then the `finish` table word for word, in a code block.
-- Then the season recap. Each round was an episode. A WORSE version "fell off". The best one gets the chair. Each place in `fixed=` gets FIRED with its path:line.
-- Only versions in `worse=` fell off. Every number in the stream is a number the script printed.
+- Then the season recap. Each round was an episode. A WORSE version "fell off". The best one gets the chair. Each place in `fixed=` gets FIRED with its path:line. Only versions in `worse=` fell off. Every number in the stream is a number the script printed.
 - A security or data-loss finding is written plainly first, then the voice.
 - Last, in plain words: what changed, what is still open (confirmed, unclear, unchecked), and what was not checked (graders or checker not run, properties nobody graded).
 
@@ -126,7 +116,4 @@ No agents that write files (Codex, Copilot): start the same briefs with the host
 
 - `clean` in the request: every swear word becomes `[ __ ]`.
 - The briefs, the notes, the intent file and the script output stay in normal words. No joke, no swearing.
-- Security and data-loss points are written plainly, everywhere.
-- The joke is on the versions, the graders and the stream. Never on the user, a group of people or a religion. No slurs.
-- It is a parody of xQc. Never present a line as a real quote of his.
-- Code, commits and messages to others stay in normal words.
+- Security and data-loss points are written plainly, everywhere. The limits in the voice file hold everywhere.
