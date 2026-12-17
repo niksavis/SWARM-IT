@@ -43,7 +43,7 @@ Type these two lines in Claude Code:
 /plugin install swarm-it@swarm-it
 ```
 
-Then type `/reload-plugins`, or restart Claude Code. Try it:
+Then restart Claude Code. `/reload-plugins` is faster, but the output style can be missing from the menu until you restart. Try it:
 
 ```text
 /swarm-it:xqc review my diff
