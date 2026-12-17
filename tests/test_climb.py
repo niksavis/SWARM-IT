@@ -51,6 +51,32 @@ def grades(value):
     return {"correctness": value, "clarity": value, "safety": value}
 
 
+class VoiceTest(unittest.TestCase):
+    def test_prints_the_voice_and_the_exact_count(self):
+        code, out, _ = run(["voice", "--cap", "3"])
+        self.assertEqual(code, 0)
+        self.assertIn("# xQc, live", out)
+        self.assertIn("stage: end your turn", out)
+        self.assertIn("**Agents: 4 per round, at most 3 rounds, so at most 12, plus at most one rerun each. Go? yes or no**", out)
+
+    def test_go_keeps_the_count_and_does_not_ask(self):
+        code, out, _ = run(["voice", "--cap", "1", "--go"])
+        self.assertEqual(code, 0)
+        self.assertIn("at most 1 round, so at most 4", out)
+        self.assertTrue(out.strip().endswith("You said go.**"))
+
+    def test_metric_mode_names_no_agents(self):
+        code, out, _ = run(["voice", "--metric"])
+        self.assertEqual(code, 0)
+        self.assertIn("starts no agents", out)
+        self.assertNotIn("**Agents:", out)
+
+    def test_bad_cap_names_the_command(self):
+        code, _, err = run(["voice", "--cap", "9"])
+        self.assertEqual(code, 1)
+        self.assertIn("voice [--cap N]", err)
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

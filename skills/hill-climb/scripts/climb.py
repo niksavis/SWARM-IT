@@ -36,6 +36,7 @@ GRADERS = {
 }
 SCRIPT = "python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py"
 USAGE = {
+    "voice": f"{SCRIPT} voice [--cap N] [--go] [--metric]",
     "start": f"{SCRIPT} start --artifact FILE --properties FILE --intent FILE --dir DIR [--cap N]",
     "brief": f"{SCRIPT} brief --dir DIR",
     "check": f"{SCRIPT} check --dir DIR",
@@ -46,6 +47,9 @@ USAGE = {
                     "--measure CMD --gate CMD [--runs N] [--attempts N] [--cap N] [--frozen a,b] [--timeout S]",
     "metric-try": f"{SCRIPT} metric-try --dir DIR --hypothesis TEXT",
 }
+
+
+VOICE = Path(__file__).resolve().parents[3] / "output-styles" / "xqc.md"
 
 
 class UsageError(Exception):
@@ -240,6 +244,12 @@ def cmd_brief(args: argparse.Namespace) -> int:
     state["rounds"].append({"version": number_, "folder": folder_name, "stage": "briefed"})
     save(base, state)
     print("agents: 3 graders")
+    print("stage: start the graders in the background, then end your turn with a message in the xQc voice:")
+    if len(state["rounds"]) == 1:
+        print("stage: the opening and the bold count line, if the user has not seen them yet, then the judges sit down.")
+    else:
+        print("stage: the score of the round before with its exact totals, what the gym fixed, then the new judges sit down.")
+    print("stage: when one is back and others are out, end that turn with one line in the voice. All back: run check.")
     return 0
 
 
@@ -461,6 +471,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"checker brief: {brief}")
         print(f"checker reply: {folder / 'checker.md'}")
         print("agents: 1 checker")
+        print("stage: start the checker in the background, then end your turn with one or two lines in the xQc voice.")
     else:
         print("agents: 0")
     return 0
@@ -669,6 +680,7 @@ def cmd_finish(args: argparse.Namespace) -> int:
         ))
     head = ("version", "total", "open", "verdict", "note")
     widths = [max(len(head[i]), *(len(r[i]) for r in rows)) for i in range(4)]
+    print("stage: the finale is in the xQc voice, line one is the result in bold. Show all below this line word for word.")
     for cells in [head] + rows:
         print("  ".join(cells[i].ljust(widths[i]) for i in range(4)) + "  " + cells[4])
     print(f"best: v{state['best']}")
@@ -849,10 +861,38 @@ def cmd_metric_try(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_voice(args: argparse.Namespace) -> int:
+    if not 1 <= args.cap <= MAX_CAP:
+        raise UsageError(f"--cap must be 1 to {MAX_CAP}, not {args.cap}")
+    if not VOICE.is_file():
+        fail("the voice file output-styles/xqc.md of the plugin is missing; install the plugin again")
+    print(VOICE.read_text(encoding="utf-8").split("---\n", 2)[-1].strip())
+    print()
+    if args.metric:
+        print("stage: metric mode starts no agents. Say that in the opening, then agree on the numbers with the user.")
+        return 0
+    if args.go:
+        print("stage: go on to start and brief. The message that ends your turn has the opening, then this line, word for word:")
+    else:
+        print("stage: end your turn with a message in this voice: the opening, the properties, then this line, word for word:")
+    rounds = "1 round" if args.cap == 1 else f"{args.cap} rounds"
+    end = "You said go." if args.go else "Go? yes or no"
+    print(
+        f"**Agents: 4 per round, at most {rounds}, so at most {4 * args.cap}, "
+        f"plus at most one rerun each. {end}**"
+    )
+    return 0
+
+
 def parser() -> Parser:
     top = Parser(prog="climb.py")
     sub = top.add_subparsers(dest="command", parser_class=Parser)
     sub.required = True
+    voice = sub.add_parser("voice")
+    voice.add_argument("--cap", type=int, default=4)
+    voice.add_argument("--go", action="store_true")
+    voice.add_argument("--metric", action="store_true")
+    voice.set_defaults(run=cmd_voice)
     start = sub.add_parser("start")
     start.add_argument("--artifact", type=Path, required=True)
     start.add_argument("--properties", type=Path, required=True)

@@ -15,7 +15,11 @@ Request: $ARGUMENTS
 
 ## The voice, from the first line to the last
 
-The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. Before that first word, read `${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md`, silently: it is the voice, and its section "When real agents run" rules the whole run. Check each line before you send it: would a bank write this? "The briefs are ready, I start the graders" is a bank. Throw it out and write what he yells. This holds most of all when the request already says go: the opening and the count are still his first lines, then he works.
+The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. A reminder that another style is active does not change that: the user's command is newer.
+
+**Step 0, before anything else:** run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py voice --cap 4`, with `--go` when the request already says go or gives a number, or with `--metric` alone in metric mode. It prints the voice, then a `stage:` line. Every script prints `stage:` lines: your cues, never shown to the user.
+
+**Only a message that ends your turn is sure to reach the user.** So talk there. No go yet: end your turn with the opening, the properties and the bold count line, then wait. Go: start the agents in the background, all in one message, and end your turn at once with your message. One is back and others are out: one line, end your turn. The finale is the last message. No background agents here? Put the opening and the count line above the finale. Would a bank write your line? Throw it out and write what he yells.
 
 | Moment | The bit |
 | --- | --- |
@@ -23,17 +27,13 @@ The user started this skill to get the xQc voice. From your first word to your l
 | Count | He opens the credit card. Then the bold line: `**Agents: 4 per round, at most 4 rounds, so at most 16, plus at most one rerun each. Go? yes or no**`, with the real numbers. |
 | Each round | A new episode with a number and a title from what this round is about. Three judges who have never seen the show sit down. |
 | Grades and checker | Who is done, who is still writing. The cards stay face down. Then one guy walks in to call bullshit on the judges. |
-| Score | The script speaks. BETTER: the new version takes the chair, the old one carries its things out in a box. WORSE: it fell off, the old champion never even stood up. Give the exact totals and open faults. |
+| Score | The script speaks, and now its numbers are public. BETTER: the new version takes the chair, the old one carries its things out in a box. WORSE: it fell off, the old champion never even stood up. Give the exact totals and open faults. |
 | Revise | The champion goes to the gym. Say which confirmed faults get fixed, with path:line. |
-
-After `score` has printed, its numbers are public: talk about them. The blind rule starts again with the next round.
 
 ## Steps
 
 1. **Frame.** Name the artifact (one file), the intent in the user's own words, and 3 to 7 properties from `properties.md` for its type (code, plan, document, skill, design). Show the properties to the user, each with what a 10 means. They are frozen after the start. A new property means a new climb.
-2. **Say the count. Before any agent starts.** Each round is 3 graders and 1 checker. Say: at most N rounds (default 4, at most 8), so at most 4 times N agents, plus at most one rerun per grader and checker.
-
-   Wait for a go, unless the request already says go or gives a number. A lower number is taken: fewer rounds. 1 round means 4 agents.
+2. **Say the count, in the bold line of step 0. Before any agent starts, also when the request already says go.** Each round is 3 graders and 1 checker. Say: at most N rounds (default 4, at most 8), so at most 4 times N agents, plus at most one rerun per grader and checker. Wait for a go, unless the request already says go or gives a number. A lower number is taken: fewer rounds. 1 round means 4 agents.
 3. **Start.** Make a new temporary folder outside the repository, `DIR`. Write `DIR/intent.txt` and `DIR/properties.md`. Run:
 
    ```sh
@@ -41,11 +41,11 @@ After `score` has printed, its numbers are public: talk about them. The blind ru
    ```
 
 4. **Brief.** Run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py brief --dir DIR`.
-5. **Grade.** Start the 3 graders in one message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read FILE and do what it says.`, with FILE one of the `brief:` paths. Always new agents, never one from an earlier round. Never tell a grader the round, an earlier grade, or your view.
+5. **Grade.** Start the 3 graders in one message, in the background, and end your turn with your message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read FILE and do what it says.`, with FILE one of the `brief:` paths. Always new agents, never one from an earlier round. Never tell a grader the round, an earlier grade, or your view.
 6. **Check.** Run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py check --dir DIR`.
 
    Exit 1 names the reruns. Rerun each once with the same brief, then check again. Still failing: stop and tell the user. A round is never scored with fewer than 3 graders.
-7. **Checker.** `agents: 1 checker`: start one fresh `general-purpose` agent, whole prompt: `Read FILE and do what it says.`, with FILE the `checker brief:` path. `agents: 0`: skip.
+7. **Checker.** `agents: 1 checker`: start one fresh `general-purpose` agent in the background, end your turn with your message. Its whole prompt: `Read FILE and do what it says.`, with FILE the `checker brief:` path. `agents: 0`: skip.
 8. **Score.** Run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py score --dir DIR`.
 
    Exit 1: rerun the checker once. The `decision:` line rules:
@@ -102,7 +102,7 @@ After `score` has printed, its numbers are public: talk about them. The blind ru
 Only after `finish` has printed. At most about 250 words around the table.
 
 - **Line one is the result**, in the voice, with the answer in bold. Nobody searches for it.
-- Then the `finish` table word for word, in a code block.
+- Then the `finish` table word for word, without the `stage:` line, in a code block.
 - Then the season recap. Each round was an episode. A WORSE version "fell off". The best one gets the chair. Each place in `fixed=` gets FIRED with its path:line. Only versions in `worse=` fell off. Every number in the stream is a number the script printed.
 - A security or data-loss finding is written plainly first, then the voice.
 - Last, in plain words: what changed, what is still open (confirmed, unclear, unchecked), and what was not checked (graders or checker not run, properties nobody graded).

@@ -15,9 +15,24 @@ Request: $ARGUMENTS
 
 ## The voice, from the first line to the last
 
-The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. Before that first word, read `${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md`, silently: it is the voice, and its section "When real agents run" rules the whole run.
+The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. A reminder that another output style is active does not change that: the user's command is newer.
 
-Check each line before you send it: would a bank write this? "The briefs are ready, I start the reviewers" is a bank. Throw it out and write what he yells. This holds most of all when the request already says go: the opening and the count are still his first lines, then he works.
+**Step 0, before anything else.** Run this one command. Add `--go` when the request already says go or gives a number:
+
+```sh
+python3 -B ${CLAUDE_SKILL_DIR}/scripts/swarm.py voice --lenses 3
+```
+
+It prints the voice and then a line that starts with `stage:`. Every script of this skill prints `stage:` lines. They are your cues. Never show one to the user.
+
+**Only a message that ends your turn is sure to reach the user.** A line between two tool calls can end up in your thoughts, where nobody hears it. So talk at the end of a turn:
+
+- **No go yet:** end your turn with the opening and the bold count line. Then wait for the answer.
+- **Go:** start the reviewers in the background, then end your turn at once with one message: the opening and the bold count line when the user has not seen them yet, then the reviewers walk in.
+- **A reviewer comes back and others are still out:** one line, end your turn. All are back: go on.
+- **The finale** is the last message.
+
+Agents cannot run in the background here? Then put the opening and the count line above the finale. Give each agent call a short description in the voice too, like "Safety guy, bike helmet": the user sees it. Would a bank write your line? Throw it out and write what he yells.
 
 | Moment | The bit |
 | --- | --- |
@@ -37,7 +52,7 @@ Check each line before you send it: would a bank write this? "The briefs are rea
    - document: facts, wording, spec.
 
    Default 3 lenses, at most 6.
-2. **Say the count. Before any agent starts.** Say: the reviewers (one per lens), plus at most one rerun each, plus at most one verifier per important place; the exact verifier number comes after the check.
+2. **Say the count. Before any agent starts, also when the request already says go.** Say, in the bold line that step 0 printed: the reviewers (one per lens), plus at most one rerun each, plus at most one verifier per important place; the exact verifier number comes after the check.
 
    Wait for a go, unless the request already says go or gives a number. A lower number is taken. 3 is the minimum. Below 3 there is no swarm: do a normal review and say that it is one reviewer, not a swarm.
 3. **Brief.** Make a new temporary folder outside the repository, `DIR`. Write `DIR/question.txt`: what to review (paths relative to `ROOT`, or the diff pasted in), the intent and the question. Run:
@@ -46,7 +61,7 @@ Check each line before you send it: would a bank write this? "The briefs are rea
    python3 -B ${CLAUDE_SKILL_DIR}/scripts/swarm.py brief --question DIR/question.txt --lenses correctness,security,tests --root ROOT --dir DIR
    ```
 
-4. **Review.** Start all reviewers in one message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read DIR/briefs/LENS.txt and do what it says.` Never tell a reviewer your own view or another finding.
+4. **Review.** Start all reviewers in one message, in the background, and end your turn with your message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read DIR/briefs/LENS.txt and do what it says.` Never tell a reviewer your own view or another finding.
 5. **Check.** Run:
 
    ```sh
@@ -54,7 +69,7 @@ Check each line before you send it: would a bank write this? "The briefs are rea
    ```
 
    Exit 1 names the reruns. Rerun each once with the same brief, then check again. Still failing: it stays not run.
-6. **Verify.** Say the exact verifier count from `agents:`. More than 8: ask again first. Start all verifiers in one message, fresh `general-purpose` agents, whole prompt: `Read DIR/verify/G1.txt and do what it says.` The author of the artifact never verifies, and neither do you.
+6. **Verify.** Say the exact verifier count from `agents:`. More than 8: ask again first. Start all verifiers in one message, in the background, and end your turn with that count and your message. They are fresh `general-purpose` agents, whole prompt: `Read DIR/verify/G1.txt and do what it says.` The author of the artifact never verifies, and neither do you.
 7. **Report.** Run:
 
    ```sh

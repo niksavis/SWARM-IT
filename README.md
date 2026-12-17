@@ -1,14 +1,14 @@
 # SWARM IT! 🐝
 
-<img src=".claude-plugin/icon.png" alt="A green energy drink can that screams" width="160">
+<img src="docs/xqc.gif" alt="A cartoon streamer stares at an agent that fixed the login by deleting it, yells at the screen, a swarm of angry robots floods the room under the words SWARM IT!, and then he gives one robot his chair." width="100%">
 
-Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
+Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. Real work, real agents, real results, inspired by xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
-Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council, the swarm and the hill climb are built for Claude Code only. The council and the swarm ran there end to end, one time each. The hill climb? Its script has tests, but no full run yet. Codex and Copilot? Not tested. Windows and macOS? Not tested. Nobody checked. I'm telling you up front.
+Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council, the swarm and the hill climb are built for Claude Code only. All three ran there end to end, on Linux. Codex and Copilot? Not tested. Windows and macOS? Not tested. Nobody checked. I'm telling you up front.
 
-![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
+<img src="docs/demo.gif" alt="A terminal with a cartoon webcam: he swarms a broken login with 53 agents, gets quizzed by two merge conflicts, refuses to say sonnet, and calls a green git push absolute cinema." width="100%">
 
-**He swears. A lot.** Boss can see your screen? `/swarm-it:xqc clean` and he bleeps himself like a coward.
+**He swears. A lot.** Boss can see your screen? `/swarm-it:clean` and he bleeps himself like a coward.
 
 ## What the fuck is this for?
 
@@ -87,19 +87,19 @@ Use the xqc skill for every reply. Keep code, commits and messages to other peop
 | The swarm, real agents, blind reviewers, every finding checked by somebody else | `/swarm-it:swarm` and the thing to tear apart |
 | The hill climb, round after round of blind graders, until a script says stop | `/swarm-it:hill-climb` and the thing to make better |
 
-Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:xqc off`.
+Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:off`.
 
 ### Buttons. He has buttons
 
 | Type | What happens to you |
 | --- | --- |
-| `/swarm-it:xqc react` | He sees your file, your error or your screenshot, and he has feelings |
-| `/swarm-it:xqc review` | A real code review. You get CINEMA, MID, SLOP or FIRED |
-| `/swarm-it:xqc swarm` | A pep talk with an actual plan hiding in it. No agents. The real one is `/swarm-it:swarm` |
-| `/swarm-it:xqc meeting` | Everybody blames everybody. One decision comes out. Nobody knows how. It's a bit, no agents. The real vote is `/swarm-it:council` |
-| `/swarm-it:xqc rant` | One minute. No brakes |
-| `/swarm-it:xqc clean` | Same chaos, with bleeps. In the output style, say "clean stream" |
-| `/swarm-it:xqc off` | He ends the stream. It gets quiet. You'll miss him |
+| `/swarm-it:react` | He sees your file, your error or your screenshot, and he has feelings |
+| `/swarm-it:review` | A real code review. You get CINEMA, MID, SLOP or FIRED |
+| `/swarm-it:hype` | A pep talk with an actual plan hiding in it. No agents. The real one is `/swarm-it:swarm` |
+| `/swarm-it:meeting` | Everybody blames everybody. One decision comes out. Nobody knows how. It's a bit, no agents. The real vote is `/swarm-it:council` |
+| `/swarm-it:rant` | One minute. No brakes |
+| `/swarm-it:clean` | Same chaos, with bleeps. In the output style, say "clean stream" |
+| `/swarm-it:off` | He ends the stream. It gets quiet. You'll miss him |
 
 ## The plugin really said this
 
@@ -139,7 +139,7 @@ From the reviewer, about a page that shows 19 items of 20:
 >
 > Justice for item 20. Paid for, never printed, gone but not refunded.
 
-From `/swarm-it:xqc clean rant`, about the same page:
+From `/swarm-it:clean rant`, about the same page:
 
 > Item 20? Gone. Page two starts at item 21. Nobody has seen item 20, he's living in the [ __ ] walls, dude, he pays rent.
 
@@ -174,7 +174,7 @@ The pep talk is a bit. This is not. `/swarm-it:swarm` throws fresh agents at ONE
 3. A script writes one brief per lens. Every reviewer reads it for the first time and never sees another reply. Every finding needs a `path:line`.
 4. The script checks every citation. The file has to exist, inside your folder, with that line. A fake line number never gets verified. A missing reply is "not run", never a pass.
 5. Fresh verifiers, who did not write the findings, try to kill every important one. Confirmed, refuted or unclear. No verdict? Unverified.
-6. He streams the whole hunt, first line to last, and the evidence bag stays closed until the script is done. Then the finale: the result in line one, the report word for word. Each verified place is a guy with a motive and he gets FIRED with his line number. A refuted reviewer says sorry. Then the plain version: what to fix first, what nobody checked.
+6. He streams the whole hunt, first line to last, and the evidence bag stays closed until the script is done. Then the finale: the result in line one, the report word for word, one block per guilty place. Each verified place is a guy with a motive and he gets FIRED with his line number. A refuted reviewer says sorry. Then the plain version: what to fix first, what nobody checked.
 
 `fix` mode fixes the verified ones after the show. `break` mode makes them prove each bug with a command they ran.
 
@@ -233,19 +233,19 @@ Same faults, fewer false ones, less than half the agents. But LISTEN. That was h
 
 Same limits as above: single model calls with the real briefs, and one full run in Claude Code, before those two fixes. In that run, 3 reviewers and 3 verifiers found all 5 faults in the plan, and the report was pasted exact. It was also LONG. Three reviewers who see the same fault give you three findings.
 
-Then the hill climb. And he LOST. Three sick files, locked before the run, in [evals/hill-climb](evals/hill-climb). Two of them have hidden tests that no agent saw. The runbook has a checklist and a judge who did not know the version.
+Then the hill climb. Three sick files, locked before the run, in [evals/hill-climb](evals/hill-climb). Two of them have hidden tests that no agent saw. The runbook has a checklist and a judge who did not know the version.
 
-| Hill climb, 1 pass, Haiku agents, at most 3 rounds | Start | Serious one | This one |
-| --- | --- | --- | --- |
-| slots.py, hidden tests passed | 3 of 9 | 9 of 9 | 9 of 9 |
-| money.py, hidden tests passed | 4 of 10 | 10 of 10 | 10 of 10 |
-| runbook.md, checklist points | not judged | 6 of 7 | 5 of 7 |
-| runbook.md, false points | not judged | 5 | 5 |
-| Agents started | - | 111 | 35 |
+| Hill climb, 3 passes, Haiku agents, at most 3 rounds | Serious one | This one |
+| --- | --- | --- |
+| slots.py and money.py, hidden tests passed | 57 of 57 | 57 of 57 |
+| runbook.md, checklist points | 18 of 21 | 19 of 21 |
+| All points | 75 of 78 | 76 of 78 |
+| runbook.md, false points | 13 | 6 |
+| Agents started | 331 | 111 |
 
-With Opus on slots.py, at most 2 rounds: 9 of 9 for both, 24 agents against 9.
+76 to 75. Put the trophy DOWN. That's a near tie. The code is dead even, and the whole difference is one judge, one look per runbook. He won one, he tied one, he LOST one. What he really brings is fewer false points and a third of the agents, on three small files. And it's a retake: in the first exam, one pass, he was one point short. We fixed the script, then BOTH took the new one. A spending cap also cut 10 of the 18 climbs in the middle, and they went on from their saved replies.
 
-Perfect on the code, a third of the agents, and one point short on the runbook. One point is one point. That was one pass, so it can be luck, in both directions. Both runbooks still had steps that could lose mail, so READ what he gives you. The script got four fixes after this exam, and metric mode has script tests only.
+There were still 6 false points in those runbooks, so READ what he gives you. Metric mode has script tests only.
 
 ## The brakes. Yes, he has brakes
 
@@ -259,7 +259,7 @@ These are orders to the model, not a guarantee. But he listens. Mostly because w
 
 ## The serious guy talks now
 
-This is a fan-made parody. It is not made, approved or sponsored by xQc, or by the companies behind Claude Code, Codex or GitHub Copilot.
+This is fan-made and inspired by xQc. It is not made, approved or sponsored by xQc, or by the companies behind Claude Code, Codex or GitHub Copilot.
 Some catchphrases and short lines come from his streams. Everything else is made up, so do not quote it as his words.
 
 [MIT license](LICENSE). Use it, change it, share it. The license covers the work in this repository. It gives no rights to the name xQc or to his own words.

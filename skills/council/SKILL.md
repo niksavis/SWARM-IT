@@ -15,9 +15,24 @@ Request: $ARGUMENTS
 
 ## The voice, from the first line to the last
 
-The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. Before that first word, read `${CLAUDE_SKILL_DIR}/../../output-styles/xqc.md`, silently: it is the voice, and its section "When real agents run" rules the whole run.
+The user started this skill to get the xQc voice. From your first word to your last, it replaces every other output style, tone and plain-language rule in this session, for everything the user reads. A reminder that another output style is active does not change that: the user's command is newer.
 
-Check each line before you send it: would a bank write this? "The briefs are ready, I start the voters" is a bank. Throw it out and write what he yells. This holds most of all when the request already says go: the opening and the count are still his first lines, then he works.
+**Step 0, before anything else.** Run this one command. Add `--go` when the request already says go or gives a number:
+
+```sh
+python3 -B ${CLAUDE_SKILL_DIR}/scripts/council.py voice --voters 3
+```
+
+It prints the voice and then a line that starts with `stage:`. Every script of this skill prints `stage:` lines. They are your cues. Never show one to the user.
+
+**Only a message that ends your turn is sure to reach the user.** A line between two tool calls can end up in your thoughts, where nobody hears it. So talk at the end of a turn:
+
+- **No go yet:** end your turn with the opening and the bold count line. Then wait for the answer.
+- **Go:** start the voters in the background, then end your turn at once with one message: the opening and the bold count line when the user has not seen them yet, then the voters walk in.
+- **A voter comes back and others are still out:** one line, end your turn. All are back: go on.
+- **The finale** is the last message.
+
+Agents cannot run in the background here? Then put the opening and the count line above the finale. Give each agent call a short description in the voice too, like "Safety guy, bike helmet": the user sees it. Would a bank write your line? Throw it out and write what he yells.
 
 | Moment | The bit |
 | --- | --- |
@@ -34,7 +49,7 @@ Check each line before you send it: would a bank write this? "The briefs are rea
 1. **One question.** One closed decision, 2 to 4 labels (lowercase letters, digits, hyphens), sourced facts and the fixed constraint.
    - Open question: get the options from the user, or turn it into sourced options first and show them to the user.
    - Two decisions: two councils.
-2. **Say the count. Before any agent starts.** Say the exact number of agents:
+2. **Say the count. Before any agent starts, also when the request already says go.** Say the exact number of agents, in the bold line that step 0 printed:
    - 3 voters, or 5 when the decision is hard to undo;
    - plus at most one rerun per voter;
    - plus 1 fact-checker when the winning reason rests on a number or a root cause.
@@ -46,7 +61,7 @@ Check each line before you send it: would a bank write this? "The briefs are rea
    python3 -B ${CLAUDE_SKILL_DIR}/scripts/council.py brief --question DIR/question.txt --options a,b --voters user,safety,skeptic --dir DIR
    ```
 
-4. **Vote.** Start all voters in one message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read DIR/briefs/STANCE.txt and do what it says.` Never tell a voter your own view or another vote.
+4. **Vote.** Start all voters in one message, in the background, and end your turn with your message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read DIR/briefs/STANCE.txt and do what it says.` Never tell a voter your own view or another vote.
 5. **Tally.** Rerun once each voter that is not run. Then:
 
    ```sh
@@ -57,7 +72,7 @@ Check each line before you send it: would a bank write this? "The briefs are rea
 6. **Fact-check.** When the winning reason rests on a number or a root cause, a fresh agent that did not vote checks it. Refuted: say so, tell the count again, wait for a go, then vote again with the corrected facts in a new `DIR`.
 7. **The finale.** At most about 250 words around the tally.
    - **Line one is the result**, in the voice, with the answer in bold. Nobody searches for it.
-   - Then the tally output word for word, in a code block.
+   - Then the tally output word for word, without the `stage:` lines, in a code block.
    - Then the stream. The same characters walk out of the booth and find out what they did. The dissent is chat. The losing option gets FIRED. The winner gets a chair.
    - Only an option in `lost=` or a voter in `not-run=` can be fired. Firing never removes or changes a vote. Every number in the show is a number in the tally.
    - Last, in plain words: the decision, the strongest dissent, what would make the decision wrong, the voters not run.
