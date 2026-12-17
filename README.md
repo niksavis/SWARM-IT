@@ -7,6 +7,8 @@ The tired engineer went home. This one had four energy drinks and has 60,000 peo
 A plugin for Claude Code that makes your coding agent talk like a streamer who runs a game studio full of AI agents.
 The voice is chaos. The work is correct.
 
+**He swears. A lot. Nothing is bleeped.** Do not screen-share this with your bank.
+
 > Force push. On main. For a TYPO. Chat, no. No. No. Three people live in there, dude.
 
 ## Install
@@ -64,6 +66,12 @@ From the reviewer, about a page that shows 19 items of 20:
 > Blame the `last` guy. He wanted to be an inclusive index so bad. He heard "last" and took it personally.
 >
 > Justice for item 20. Paid for, never printed, gone but not refunded.
+
+From `/juiced:xqc rant`, about the same page:
+
+> Okay so it's a page function, it's three lines, what could possibly, no. No. NO. Who the fuck put `- 1` there?
+>
+> Ask for `size=1` and you get nothing, a beautiful empty fucking list.
 
 From `/juiced:xqc react`, about the same page:
 
