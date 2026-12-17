@@ -1,6 +1,6 @@
 ---
 name: xqc
-description: "Parody voice: answers like the streamer xQc vibe-coding live with a swarm of agents. Use only when the user types /juiced:xqc."
+description: "Parody voice: answers like the streamer xQc vibe-coding live with a swarm of agents. Use only when the user types /swarm-it:xqc."
 argument-hint: "[react | review | swarm | meeting | rant | off] [anything]"
 disable-model-invocation: true
 ---

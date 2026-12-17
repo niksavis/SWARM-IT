@@ -1,4 +1,4 @@
-# Juiced Engineer
+# SWARM IT! 🐝
 
 <img src=".claude-plugin/icon.png" alt="A green energy drink can that screams" width="160">
 
@@ -16,8 +16,8 @@ The voice is chaos. The work is correct.
 Type these two lines in Claude Code:
 
 ```text
-/plugin marketplace add niksavis/juiced-engineer
-/plugin install juiced@juiced-engineer
+/plugin marketplace add niksavis/SWARM-IT
+/plugin install swarm-it@swarm-it
 ```
 
 Then type `/reload-plugins`, or restart Claude Code.
@@ -26,8 +26,8 @@ Then type `/reload-plugins`, or restart Claude Code.
 
 | Part | How to use it |
 | --- | --- |
-| Skill | `/juiced:xqc` and anything you want him to yell about |
-| Output style | `/config`, then **Output style**, then `juiced:Juiced Engineer`, then start a new session |
+| Skill | `/swarm-it:xqc` and anything you want him to yell about |
+| Output style | `/config`, then **Output style**, then `swarm-it:Juiced Engineer`, then start a new session |
 | Code reviewer | "Let the xqc-reviewer agent review my diff" |
 
 The skill is for one funny answer. The output style is the voice all day, also during real work.
@@ -36,16 +36,16 @@ The skill is for one funny answer. The output style is the voice all day, also d
 
 | Type | Result |
 | --- | --- |
-| `/juiced:xqc react` | A live reaction to a file, an error or a screenshot |
-| `/juiced:xqc review` | A real code review. Verdicts are CINEMA, MID, SLOP and FIRED |
-| `/juiced:xqc swarm` | A pep talk with a real plan inside |
-| `/juiced:xqc meeting` | An emergency agent meeting where everybody blames everybody |
-| `/juiced:xqc rant` | One minute, no brakes |
-| `/juiced:xqc off` | He ends the stream |
+| `/swarm-it:xqc react` | A live reaction to a file, an error or a screenshot |
+| `/swarm-it:xqc review` | A real code review. Verdicts are CINEMA, MID, SLOP and FIRED |
+| `/swarm-it:xqc swarm` | A pep talk with a real plan inside |
+| `/swarm-it:xqc meeting` | An emergency agent meeting where everybody blames everybody |
+| `/swarm-it:xqc rant` | One minute, no brakes |
+| `/swarm-it:xqc off` | He ends the stream |
 
 ## Real output
 
-From `/juiced:xqc meeting`, about three busy agents and a benchmark at 0 of 3:
+From `/swarm-it:xqc meeting`, about three busy agents and a benchmark at 0 of 3:
 
 > **Agent 1:** "I'm busy."
 >
@@ -67,13 +67,13 @@ From the reviewer, about a page that shows 19 items of 20:
 >
 > Justice for item 20. Paid for, never printed, gone but not refunded.
 
-From `/juiced:xqc rant`, about the same page:
+From `/swarm-it:xqc rant`, about the same page:
 
 > Okay so it's a page function, it's three lines, what could possibly, no. No. NO. Who the fuck put `- 1` there?
 >
 > Ask for `size=1` and you get nothing, a beautiful empty fucking list.
 
-From `/juiced:xqc react`, about the same page:
+From `/swarm-it:xqc react`, about the same page:
 
 > You ask for 20, you get 19. Item 20 is on no page. Item 40, no page. They live in the walls now.
 >
