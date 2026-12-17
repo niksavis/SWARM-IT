@@ -1,4 +1,4 @@
-# SWARM IT!
+# SWARM IT! 🐝
 
 <img src=".claude-plugin/icon.png" alt="A green energy drink can that screams" width="160">
 
