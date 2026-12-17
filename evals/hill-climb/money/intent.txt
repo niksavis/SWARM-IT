@@ -1,0 +1,4 @@
+Two helpers for a bill-splitting app. All amounts are whole cents.
+split_bill: the shares always add up to total_cents exactly. Each share is within one cent of the exact share. A person with weight 0 pays 0. An empty list, a negative weight or weights that are all 0 raise ValueError. total_cents is 0 or more.
+parse_amount: the comma separates thousands and the point separates cents. "19.99" is 1999, "1,234.50" is 123450, "12" is 1200, "12.5" is 1250, and a minus sign is allowed. Text that is not an amount raises ValueError, and so does an amount with more than two decimals.
+Names and parameters stay the same. Standard library only.

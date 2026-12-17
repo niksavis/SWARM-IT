@@ -127,6 +127,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
     print(f"votes: {votes}")
     print(f"agents: {len(voters)} voters, at most {len(voters)} reruns")
     print("stage: start the voters in the background, all in one message. Then end your turn with a message in the xQc voice:")
+    print("stage: write the bold count line before the agent calls too, and again in that message.")
     print("stage: the opening and the bold count line, if the user has not seen them yet, then the voters walk in.")
     print("stage: when one is back and others are out, end that turn with one line in the voice. All back: run tally.")
     return 0
@@ -167,8 +168,8 @@ def voice_text() -> str:
 
 
 def cmd_voice(args: argparse.Namespace) -> int:
-    if not 3 <= args.voters <= 5:
-        raise UsageError(f"--voters must be 3 to 5, not {args.voters}")
+    if args.voters not in SIZES:
+        raise UsageError(f"--voters must be 3 or 5, not {args.voters}")
     end = "You said go." if args.go else "Go? yes or no"
     print(voice_text())
     print()
