@@ -194,7 +194,7 @@ The swarm tears it apart once. This one does it again. And again. `/swarm-it:hil
 4. A script checks every citation. One fresh checker tries to kill every important finding. Only confirmed ones count as open.
 5. The script compares with the best so far. Fewer open faults, or the same and a higher score: new best. Worse? It fell off, and the best keeps the chair. He fixes the best one, never the loser.
 6. The script says stop: clean, flat (two rounds, no new best) or the cap. Not him. The script.
-7. THEN the stream. The history table first, word for word. Every round is an episode. Fixed faults get FIRED with their line numbers. Then the plain version: what changed, what's still open, what nobody checked.
+7. He streams every round live as an episode, but the cards stay face down until the script has scored. Then the finale: the result in line one, the history table word for word. Fixed faults get FIRED with their line numbers. Then the plain version: what changed, what's still open, what nobody checked.
 
 He writes your file ONCE, at the end, with the best version, not the last. You didn't ask for the change? You get a diff.
 
