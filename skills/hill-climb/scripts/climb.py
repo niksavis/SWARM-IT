@@ -19,6 +19,7 @@ PROPERTY_LINE = re.compile(r"^(?:- )?([a-z0-9][a-z0-9-]*): (.+)$")
 JSON_BLOCK = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 QUOTED_GRADE = re.compile(r"^[0-9]{1,2}(\.[05])?$")
 CITE = re.compile(r"^\s*`?([^\s:`]+):(\d+)")
+RESERVED = ("briefs", "replies", "checker.txt", "checker.md")
 MIN_PROPERTIES = 3
 MAX_PROPERTIES = 7
 MAX_CAP = 8
@@ -128,6 +129,8 @@ def cmd_start(args: argparse.Namespace) -> int:
     if state_path(base).exists():
         fail(f"{base} already holds a climb; use a new --dir for each climb")
     name = args.artifact.name
+    if name in RESERVED:
+        raise UsageError(f"--artifact is named {name}, a name the script uses itself; copy it to another name")
     state = {
         "name": name,
         "intent": intent,
@@ -550,8 +553,12 @@ def cmd_score(args: argparse.Namespace) -> int:
     else:
         state["streak"] += 1
     scored = sum(1 for r in state["rounds"] if r["stage"] == "scored")
+    unresolved = [
+        f for f in row["findings"]
+        if f["severity"] == "important" and f["verdict"] not in ("confirmed", "refuted")
+    ]
     if row["open"] == 0 and all(value >= GOOD for value in medians.values()):
-        decision = "stop: clean"
+        decision = "stop: unclear" if unresolved else "stop: clean"
     elif state["streak"] >= 2:
         decision = "stop: flat"
     elif scored >= state["cap"]:
@@ -601,7 +608,7 @@ def cmd_score(args: argparse.Namespace) -> int:
         print(f"revise from: {version_file(base, state, state['best'])}")
     worse = [f"v{r['version']}" for r in state["rounds"] if r.get("verdict") == "WORSE"]
     fixed = []
-    if row["verdict"] == "BETTER":
+    if row["verdict"] == "BETTER" and row["open"] == 0:
         parent = next(v for v in state["versions"] if v["number"] == version)["from"]
         parent_row = round_of(state, parent) if parent else None
         if parent_row:
@@ -645,8 +652,9 @@ def cmd_finish(args: argparse.Namespace) -> int:
     out = args.out
     if not out.parent.is_dir():
         raise UsageError(f"--out {out}: the folder {out.parent} does not exist")
-    if out.exists() and (not out.is_file() or sha(out) != state["versions"][0]["sha"]):
-        fail(f"{out} exists and is not the original v1; refusing to overwrite it")
+    known = (state["versions"][0]["sha"], state["versions"][state["best"] - 1]["sha"])
+    if out.exists() and (not out.is_file() or sha(out) not in known):
+        fail(f"{out} exists and is neither the original v1 nor the best version; refusing to overwrite it")
     shutil.copyfile(version_file(base, state, state["best"]), out)
     rows = []
     for version in state["versions"]:

@@ -4,7 +4,7 @@
 
 Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
-Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council, the swarm and the hill climb are built for Claude Code only. The council and the swarm ran there end to end, one time each. The hill climb? Its script has tests, but no full run yet. Codex and Copilot? Not tested. Nobody checked. I'm telling you up front.
+Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council, the swarm and the hill climb are built for Claude Code only. The council and the swarm ran there end to end, one time each. The hill climb? Its script has tests, but no full run yet. Codex and Copilot? Not tested. Windows and macOS? Not tested. Nobody checked. I'm telling you up front.
 
 ![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
 
@@ -233,7 +233,19 @@ Same faults, fewer false ones, less than half the agents. But LISTEN. That was h
 
 Same limits as above: single model calls with the real briefs, and one full run in Claude Code, before those two fixes. In that run, 3 reviewers and 3 verifiers found all 5 faults in the plan, and the report was pasted exact. It was also LONG. Three reviewers who see the same fault give you three findings.
 
-PROOF_CLIMB_TABLE
+Then the hill climb. And he LOST. Three sick files, locked before the run, in [evals/hill-climb](evals/hill-climb). Two of them have hidden tests that no agent saw. The runbook has a checklist and a judge who did not know the version.
+
+| Hill climb, 1 pass, Haiku agents, at most 3 rounds | Start | Serious one | This one |
+| --- | --- | --- | --- |
+| slots.py, hidden tests passed | 3 of 9 | 9 of 9 | 9 of 9 |
+| money.py, hidden tests passed | 4 of 10 | 10 of 10 | 10 of 10 |
+| runbook.md, checklist points | not judged | 6 of 7 | 5 of 7 |
+| runbook.md, false points | not judged | 5 | 5 |
+| Agents started | - | 111 | 35 |
+
+With Opus on slots.py, at most 2 rounds: 9 of 9 for both, 24 agents against 9.
+
+Perfect on the code, a third of the agents, and one point short on the runbook. One point is one point. That was one pass, so it can be luck, in both directions. Both runbooks still had steps that could lose mail, so READ what he gives you. The script got four fixes after this exam, and metric mode has script tests only.
 
 ## The brakes. Yes, he has brakes
 

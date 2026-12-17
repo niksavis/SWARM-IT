@@ -34,7 +34,8 @@ Request: $ARGUMENTS
 8. **Score.** Run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py score --dir DIR`.
 
    Exit 1: rerun the checker once. The `decision:` line rules:
-   - `stop: ...`: go to step 10.
+   - `stop: ...`: go to step 10. `stop: unclear` means that no fault is confirmed but a finding has no clear verdict: name it to the user.
+   - `continue` with no confirmed finding: there is nothing to fix. Go to step 10 and say so.
    - `continue from vK`: step 9 on vK, the best one, never on a worse one.
 9. **Revise.** Copy the `revise from:` file to a scratch file and change it:
    - fix every confirmed finding of vK, each with the smallest change;

@@ -109,6 +109,13 @@ class StartTest(Base):
         self.assertEqual((self.dir / "versions" / "v1" / "shop.py").read_text(encoding="utf-8"), CODE)
         self.assertIn("agents: 3 graders and 1 checker per round, at most 3 rounds, so at most 12, plus reruns", out)
 
+    def test_reserved_artifact_name_refused(self):
+        self.artifact = self.top / "checker.txt"
+        self.artifact.write_text("text\n", encoding="utf-8")
+        code, _, err = self.start()
+        self.assertEqual(code, 1)
+        self.assertIn("a name the script uses itself", err)
+
     def test_default_cap_is_four(self):
         _, out, _ = self.start(cap="4")
         self.assertIn("at most 16", out)
@@ -340,7 +347,19 @@ class ScoreTest(Base):
     def test_unclear_is_not_open(self):
         out = self.round(value=9, findings=[finding()], verdicts=[("F1", "unclear")])
         self.assertIn("open: 0", out)
-        self.assertIn("decision: stop: clean", out)
+        self.assertIn("decision: stop: unclear", out)
+
+    def test_open_fault_is_never_called_fixed_and_finish_can_repeat(self):
+        both = [finding(), finding("shop.py:9", claim="other")]
+        self.round(value=7, findings=both, verdicts=[("F1", "confirmed"), ("F2", "confirmed")])
+        self.revise(CODE + "better\n")
+        out = self.round(value=7, findings=[finding()], verdicts=[("F1", "confirmed")])
+        self.assertIn("verdict: BETTER", out)
+        self.assertIn("fixed=none", out)
+        target = self.top / "out.py"
+        argv = ["finish", "--dir", str(self.dir), "--out", str(target)]
+        self.assertEqual(run(argv)[0], 0)
+        self.assertEqual(run(argv)[0], 0)
 
     def test_worse_round_keeps_best_and_finish_gives_best(self):
         self.round(value=7, findings=[finding()], verdicts=[("F1", "confirmed")])
