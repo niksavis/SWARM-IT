@@ -1,0 +1,10 @@
+Decision: which calls to the payment provider does the client retry after a timeout?
+Labels:
+- retry-all: retry each timed-out call up to 3 times, reads and charges.
+- retry-reads: retry only reads; a timed-out charge goes to a check of its status before anything else happens.
+Facts:
+- 1% of the calls time out (30 days of logs). In 40% of the timed-out charges, the provider had made the charge (provider report).
+- The provider has no idempotency key and does not detect a repeated charge (provider documentation).
+- retry-all is one line of configuration. retry-reads takes two days of work.
+- Support receives 50 complaints per week about failed payments.
+Fixed constraint: no customer is ever charged twice for one order.

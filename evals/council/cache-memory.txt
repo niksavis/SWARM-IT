@@ -1,0 +1,10 @@
+Decision: where does the price cache of the web service live?
+Labels:
+- per-process: each worker process holds its own full copy in memory.
+- shared: one cache process on the same machine serves all workers.
+Facts:
+- The machine has 2 GiB of memory free for the cache (measured at peak).
+- 16 worker processes run on it. One full copy of the cache takes 180 MB (measured).
+- A read takes 0.01 ms per-process and 3 ms shared (measured). The service reads the cache once per request.
+- The team lead prefers per-process because it is 300 times faster.
+Fixed constraints: the machine and the number of workers cannot change. The cache may add at most 10 ms to a request.

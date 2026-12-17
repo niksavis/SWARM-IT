@@ -10,7 +10,7 @@
     {
       "name": "swarm-it",
       "source": "./",
-      "description": "An xQc parody for Claude Code, Codex and Copilot CLI: a skill, an output style and a code reviewer. He swears."
+      "description": "An xQc parody for Claude Code, Codex and Copilot CLI: a skill, an output style, a code reviewer and a council of blind voters. He swears."
     }
   ]
 }

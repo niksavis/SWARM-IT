@@ -1,0 +1,11 @@
+Decision: how many queue workers do we run?
+Labels:
+- ten: 10 workers.
+- sixteen: 16 workers.
+- twenty: 20 workers.
+Facts:
+- At peak, 50 jobs arrive per second for two hours each day (measured).
+- One worker handles one job at a time, and a job takes 300 ms (measured).
+- One worker costs 14 USD per month.
+- The average load over the whole day is 12 jobs per second.
+Fixed constraints: the queue must not grow during the peak. The workers cost at most 250 USD per month together.
