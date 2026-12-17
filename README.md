@@ -59,6 +59,10 @@ From the output style, about a Python default argument:
 
 > Chat, the `[]` guy got hired once, at the door, and he has been working every shift since with no days off.
 
+From the output style, about 40 queries for 40 products:
+
+> Some poor bastard just wants to buy socks and we're driving to the warehouse 40 times, ONE SOCK AT A TIME.
+
 From the reviewer, about a page that shows 19 items of 20:
 
 > Chat, the slicing worked. It WORKED. Then the pagination guy walked in and said "what if minus one."
