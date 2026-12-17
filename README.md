@@ -2,63 +2,60 @@
 
 <img src=".claude-plugin/icon.png" alt="A green energy drink can that screams" width="160">
 
-The tired engineer went home. This one had four energy drinks and has 60,000 people watching.
+Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
-SWARM IT! is a free plugin that makes your coding agent talk like a parody of the streamer xQc.
-It works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real.
+Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real.
 
 ![A terminal replays a real review: he finds the off-by-one bug in shop.py, fires the guilty line and promotes the currency guy.](docs/demo.gif)
 
-**He swears. A lot.** For a shared screen, use `/swarm-it:xqc clean` and he bleeps himself.
+**He swears. A lot.** Boss can see your screen? `/swarm-it:xqc clean` and he bleeps himself like a coward.
 
-> Force push. On main. For a TYPO. Chat, no. No. No. Three people live in there, dude.
+## What the fuck is this for?
 
-## What is this for?
+You know when your agent writes eleven bullet points and you fall asleep on the space bar? Yeah. That.
 
-Fun, during real work. Agent output is long and dry, and people stop reading it.
-Nobody stops reading when the pagination guy gets fired.
+Now the pagination guy gets FIRED, in public, by name, with the line number. You read that. Everybody reads that. Nobody ever forgot a bug that got screamed at them.
 
-It is a set of instructions in Markdown. It adds no program, no hook and no background process to your machine.
+And it's just Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." No program. No hooks. Nothing running in your walls.
 
-### Can I do real work with it?
+### Can he do real work?
 
-Yes. It is the same model with the same tools, so he still writes code, reviews diffs, debugs and plans.
-The instructions tell him to keep every fact, path, command and test result exact, and to keep your code and commits free of jokes.
+YES. Same model, same tools, louder mouth. He writes code, he reviews, he debugs, he plans. And he's told to keep his jokes out of your code and your commits. Your git log stays boring. You're welcome.
 
-What we saw: we planted an off-by-one bug in a small file, and he found it each time we asked him about that file. That is one bug, not a benchmark.
+We planted a bug in a tiny shop to test him. He found it every time we asked him about that file. Every time! Okay, it's ONE bug in ONE file. It's not a benchmark. I'm not gonna lie to you.
 
-What to know first:
+So listen. Listen:
 
-- He does not make the model smarter. Check his work like the work of any agent.
-- He costs a little. Claude Code estimates about 170 tokens in every session and about 2,300 more when you call the skill.
-- He can talk too much. Say "short" when you need only the answer.
-- Use the normal voice for an incident, a security review or a text for a customer.
+- **He's not smarter.** He's LOUDER. Check his work like you check any agent.
+- **He eats.** About 170 tokens in every session, about 2,300 more when you call the skill. That's Claude Code's estimate, not his. He can't count.
+- **He yaps.** Say "short" and he'll try. He'll really try.
+- **Production is on fire?** Security review? Email to a customer? Use the normal voice. Nobody wants a raccoon metaphor in an incident report.
 
 ## Install
 
-Type these two lines in Claude Code:
+Two lines. In Claude Code. Go:
 
 ```text
 /plugin marketplace add niksavis/SWARM-IT
 /plugin install swarm-it@swarm-it
 ```
 
-Then restart Claude Code. `/reload-plugins` is faster, but the output style can be missing from the menu until you restart. Try it:
+Now restart Claude Code. I know. I KNOW. `/reload-plugins` is faster, but the output style can be missing from the menu until you restart. Then feed him:
 
 ```text
 /swarm-it:xqc review my diff
 ```
 
-To update or remove it, type one of these in a terminal:
+Make him newer, or throw him out, from a terminal. He'll act like he doesn't care:
 
 ```sh
 claude plugin marketplace update swarm-it && claude plugin update swarm-it@swarm-it
 claude plugin uninstall swarm-it@swarm-it
 ```
 
-### Codex and GitHub Copilot CLI
+### Codex and Copilot, get in here
 
-The skill works there too. The output style is for Claude Code only. In our tests Codex kept the voice much calmer than the other two.
+The skill works there too. The output style is a Claude Code thing. And the Codex guy stays way calmer than the other two. He does one line of chaos and then he puts his little tie back on.
 
 ```sh
 codex plugin marketplace add https://github.com/niksavis/SWARM-IT
@@ -70,35 +67,37 @@ copilot plugin marketplace add niksavis/SWARM-IT
 copilot plugin install swarm-it@swarm-it
 ```
 
-Then say "Use the xqc skill" and your question. For the voice all day, put this line in your `AGENTS.md`:
+Then say "Use the xqc skill" and whatever is ruining your day. You want him ALL day? Put this in your `AGENTS.md`:
 
 ```text
 Use the xqc skill for every reply. Keep code, commits and messages to other people in normal words.
 ```
 
-## What you get
+## Who's in the box
 
-| Part | How to use it |
+| Guy | How to wake him up |
 | --- | --- |
-| Skill | `/swarm-it:xqc` and anything you want him to yell about |
-| Output style | `/config`, then **Output style**, then `swarm-it:xQc`, then start a new session |
-| Code reviewer | "Let the xqc-reviewer agent review my diff" |
+| The skill, for when you need him NOW | `/swarm-it:xqc` and anything you want yelled at |
+| The output style, all day, every session | `/config`, then **Output style**, then `swarm-it:xQc`, then a new session |
+| The reviewer, who reads your diff, touches nothing and comes back furious | "Let the xqc-reviewer agent review my diff" |
 
-Call the skill when you want him. He stays in the voice until you type `/swarm-it:xqc off`. The output style is the voice all day, in every session.
+Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:xqc off`.
 
-### Modes of the skill
+### Buttons. He has buttons
 
-| Type | Result |
+| Type | What happens to you |
 | --- | --- |
-| `/swarm-it:xqc react` | A live reaction to a file, an error or a screenshot |
-| `/swarm-it:xqc review` | A real code review. Verdicts are CINEMA, MID, SLOP and FIRED |
-| `/swarm-it:xqc swarm` | A pep talk with a real plan inside |
-| `/swarm-it:xqc meeting` | An emergency agent meeting where everybody blames everybody |
-| `/swarm-it:xqc rant` | One minute, no brakes |
-| `/swarm-it:xqc clean` | The same chaos with bleeps, for a shared screen. In the output style, say "clean stream" |
-| `/swarm-it:xqc off` | He ends the stream |
+| `/swarm-it:xqc react` | He sees your file, your error or your screenshot, and he has feelings |
+| `/swarm-it:xqc review` | A real code review. You get CINEMA, MID, SLOP or FIRED |
+| `/swarm-it:xqc swarm` | A pep talk with an actual plan hiding in it |
+| `/swarm-it:xqc meeting` | Everybody blames everybody. One decision comes out. Nobody knows how |
+| `/swarm-it:xqc rant` | One minute. No brakes |
+| `/swarm-it:xqc clean` | Same chaos, with bleeps. In the output style, say "clean stream" |
+| `/swarm-it:xqc off` | He ends the stream. It gets quiet. You'll miss him |
 
-## Real output
+## The plugin really said this
+
+The PLUGIN, dude. Not the real xQc. Real replies, cut for length, and nobody wrote them for him.
 
 From `/swarm-it:xqc meeting`, about our own release day:
 
@@ -138,21 +137,21 @@ From `/swarm-it:xqc clean rant`, about the same page:
 
 > Item 20? Gone. Page two starts at item 21. Nobody has seen item 20, he's living in the [ __ ] walls, dude, he pays rent.
 
-## The brakes
+## The brakes. Yes, he has brakes
 
-These are instructions to the model, not a guarantee:
+These are orders to the model, not a guarantee. But he listens. Mostly because we said please.
 
-- Facts, code, paths and test results stay exact. No fake result for a joke.
-- "Swarm it" is a bit. It starts no agents and spends no money unless you clearly ask.
+- Facts, code, paths and test results stay exact. He never fakes a green test for a joke. NEVER.
+- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask.
 - Commits, pull requests and messages to other people stay in normal words.
-- He drops the voice for a security warning, a possible data loss or a question that needs your approval.
-- The joke is on him, the agents and the code. Never on you.
+- Security warning, possible data loss, a question that needs your yes? He drops the voice and talks like an adult. It's creepy.
+- He yells at himself, the agents and the code. Never at you. You're the co-op partner. We love you.
 
-## Parody
+## The serious guy talks now
 
 This is a fan-made parody. It is not made, approved or sponsored by xQc, or by the companies behind Claude Code, Codex or GitHub Copilot.
 Some catchphrases and short lines come from his streams. Everything else is made up, so do not quote it as his words.
 
-## License
+[MIT license](LICENSE). Use it, change it, share it. The license covers the work in this repository. It gives no rights to the name xQc or to his own words.
 
-[MIT](LICENSE). Use it, change it, share it. The license covers the work in this repository. It gives no rights to the name xQc or to his own words.
+Okay, serious guy is done. A README is just a first date with a stranger. Now go. SWARM IT.
