@@ -1,6 +1,8 @@
 # SWARM IT! 🐝
 
-<img src=".claude-plugin/icon.png" alt="A green energy drink can that screams" width="160">
+<img src="docs/xqc.gif" alt="A cartoon streamer stares at an agent that fixed the login by deleting it, yells at the screen, a swarm of angry robots floods the room under the words SWARM IT!, and then he gives one robot his chair." width="800">
+
+A cartoon, drawn by [a script](docs/xqc_gif.py). A parody. He has nothing to do with it and nobody asked him.
 
 Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. A parody of xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
