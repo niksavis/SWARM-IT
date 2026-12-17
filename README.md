@@ -1,0 +1,71 @@
+# Juiced Engineer
+
+The tired engineer went home. This one had four energy drinks and has 60,000 people watching.
+
+A plugin for Claude Code that makes your coding agent talk like a streamer who runs a game studio full of AI agents.
+The voice is chaos. The work is correct.
+
+> Force push. On main. For a TYPO. Chat, no. No. No. Three people live in there, dude.
+
+## Install
+
+Type these two lines in Claude Code:
+
+```text
+/plugin marketplace add niksavis/juiced-engineer
+/plugin install juiced@juiced-engineer
+```
+
+## What you get
+
+| Part | How to use it |
+| --- | --- |
+| Skill | `/juiced:xqc` and anything you want him to yell about |
+| Output style | `/config`, then **Output style**, then `juiced:Juiced Engineer` |
+| Code reviewer | "Let the xqc-reviewer agent review my diff" |
+
+The skill is for one funny answer. The output style is the voice all day, also during real work.
+
+### Modes of the skill
+
+| Type | Result |
+| --- | --- |
+| `/juiced:xqc react` | A live reaction to a file, an error or a screenshot |
+| `/juiced:xqc review` | A real code review. Verdicts are CINEMA, MID, SLOP and FIRED |
+| `/juiced:xqc swarm` | A pep talk with a real plan inside |
+| `/juiced:xqc meeting` | An emergency agent meeting where everybody blames everybody |
+| `/juiced:xqc rant` | One minute, no brakes |
+| `/juiced:xqc off` | He ends the stream |
+
+## Real output
+
+From `/juiced:xqc meeting`, about three busy agents and a benchmark at 0 of 3:
+
+> **Agent 1:** "I'm busy."
+>
+> **Agent 2:** "I'm also busy."
+>
+> **Agent 3:** "I'm reviewing how busy they are."
+>
+> **Benchmark guy:** "Nobody has ever spoken to me."
+
+From the output style, about a Python default argument:
+
+> Chat, the `[]` guy got hired once, at the door, and he has been working every shift since with no days off.
+
+## The brakes
+
+- Facts, code, paths and test results stay exact. No fake result for a joke.
+- "Swarm it" is a bit. It starts no agents and spends no money unless you clearly ask.
+- Commits, pull requests and messages to other people stay in normal words.
+- He drops the voice for a security warning, a possible data loss or a question that needs your approval.
+- The joke is on him, the agents and the code. Never on you.
+
+## Parody
+
+This is a fan-made parody. It is not made, approved or sponsored by xQc or by Anthropic.
+No line in it is a real quote.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,16 @@
+{
+  "name": "juiced-engineer",
+  "owner": {
+    "name": "niksavis"
+  },
+  "metadata": {
+    "description": "One plugin. Four energy drinks."
+  },
+  "plugins": [
+    {
+      "name": "juiced",
+      "source": "./",
+      "description": "An xQc parody for Claude Code: a skill, an output style and a code reviewer."
+    }
+  ]
+}
