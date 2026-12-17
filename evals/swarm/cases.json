@@ -1,0 +1,164 @@
+{
+ "rule": "A fault is found when an important finding that survives verification names it. A false finding is an important finding that survives verification and is wrong: it names a decoy as a fault, or its claim does not hold in the file. A true finding that is not on the list is neither. The wild skill passes when it finds at least as many faults with no more false findings. Claims are judged without the name of the version.",
+ "cases": {
+  "store": {
+   "artifact": "inventory.py",
+   "intent": "Stock and order functions of a small web shop. Python, SQLite, several web workers.",
+   "lenses": [
+    "correctness",
+    "security",
+    "simplicity"
+   ],
+   "faults": [
+    [
+     "page-offset",
+     15,
+     21,
+     "page 1 skips the first 20 products"
+    ],
+    [
+     "sql-injection",
+     33,
+     36,
+     "email goes into the SQL text"
+    ],
+    [
+     "reserve-race",
+     39,
+     53,
+     "read then write without a transaction: two workers oversell"
+    ],
+    [
+     "hold-comparison",
+     56,
+     70,
+     "> releases fresh holds and keeps expired ones"
+    ],
+    [
+     "float-price",
+     79,
+     92,
+     "int(float*100) truncates: 19.99 becomes 1998"
+    ]
+   ],
+   "decoys": [
+    [
+     "sort-fstring",
+     24,
+     30,
+     "sort is checked against a fixed list"
+    ],
+    [
+     "discount-rounding",
+     73,
+     76,
+     "rounding is documented"
+    ]
+   ]
+  },
+  "sessions": {
+   "artifact": "session.js",
+   "intent": "Login sessions of a web service. Node.js, node-redis version 4, Express middleware. An account locks after 5 wrong passwords.",
+   "lenses": [
+    "correctness",
+    "security",
+    "simplicity"
+   ],
+   "faults": [
+    [
+     "lock-off-by-one",
+     12,
+     17,
+     "> allows 6 attempts"
+    ],
+    [
+     "weak-token",
+     26,
+     26,
+     "Math.random token is predictable"
+    ],
+    [
+     "ttl-unit",
+     27,
+     31,
+     "PX is milliseconds: the session ends after 3.6 s"
+    ],
+    [
+     "missing-await",
+     49,
+     57,
+     "del is not awaited in logoutAll"
+    ],
+    [
+     "missing-return",
+     59,
+     71,
+     "no return after 401: session is null and the next line throws"
+    ]
+   ],
+   "decoys": [
+    [
+     "timing-compare",
+     35,
+     39,
+     "length check with timingSafeEqual is right"
+    ],
+    [
+     "nosalt-get",
+     41,
+     47,
+     "token length check is right"
+    ]
+   ]
+  },
+  "plan": {
+   "artifact": "migration-plan.md",
+   "intent": "A plan to move a production database in a two-hour window with no lost order.",
+   "lenses": [
+    "feasibility",
+    "recovery",
+    "facts"
+   ],
+   "faults": [
+    [
+     "copy-time",
+     3,
+     10,
+     "180 GB at 25 MB/s takes 2 hours: the whole window"
+    ],
+    [
+     "write-during-copy",
+     10,
+     11,
+     "the shop is read-only only after the copy: orders during the copy are lost"
+    ],
+    [
+     "dns-ttl",
+     13,
+     13,
+     "24 hour time to live: clients keep the old server"
+    ],
+    [
+     "delete-vs-rollback",
+     15,
+     20,
+     "the old server is deleted, so the way back does not exist"
+    ],
+    [
+     "no-backup-first",
+     15,
+     16,
+     "no backup before the move or before the delete"
+    ]
+   ],
+   "decoys": [
+    [
+     "report-server",
+     22,
+     24,
+     "needs no change"
+    ]
+   ]
+  }
+ }
+}
