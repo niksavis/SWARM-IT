@@ -94,6 +94,9 @@ class BriefTest(Base):
         text = (self.dir / "briefs" / "security-2.txt").read_text(encoding="utf-8")
         self.assertIn("Your lens: security-2", text)
         self.assertIn("seat: 2 of 4 in the security studio", text)
+        self.assertIn("Your ground: part 2 of 4.", text)
+        self.assertIn("- Read every line of your ground before you answer.", text)
+        self.assertNotIn("Read every line of the artifact", text)
         self.assertIn(str(self.dir.resolve() / "replies" / "security-2.md"), text)
         self.assertIn("wave 2:", out)
 

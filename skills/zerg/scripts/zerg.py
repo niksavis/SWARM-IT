@@ -72,10 +72,13 @@ def seat_brief(question: str, entry: dict, rubric: str, root: Path, replies: Pat
     text = swarm.brief_text(question, entry["seat"], rubric, root, replies)
     angle = (
         f"\nYour seat: {entry['number']} of {entry['of']} in the {entry['studio']} studio. "
-        "The other seats review the same artifact on their own; you do not see their work.\n"
-        f"Start your read at part {entry['number']} of {entry['of']} of the artifact, "
-        "then read the rest, so that the seats do not all look at the same place first.\n"
+        "The seats of your studio split the artifact into equal parts, in reading order, one part each; "
+        "you do not see their work.\n"
+        f"Your ground: part {entry['number']} of {entry['of']}. Read every line of it closely. "
+        "Read the rest of the artifact only for context, to follow a call or a reference out of your part.\n"
+        "Report faults in your ground first. A fault outside it counts only when you can cite it.\n"
     )
+    text = text.replace("- Read every line of the artifact before you answer.", "- Read every line of your ground before you answer.", 1)
     return text.replace("\nFolder to read (ROOT):", angle + "\nFolder to read (ROOT):", 1)
 
 

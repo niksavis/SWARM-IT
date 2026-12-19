@@ -7,7 +7,7 @@ argument-hint: "[clean] [go | 10-60] [review | fix | break] what to zerg"
 
 # Zerg
 
-Swarm was three detectives. Zerg is a whole building. Studios on every floor, a cubicle per seat, every seat reads the artifact blind, a board on the wall shows who is back, and a bad seat gets fired before it wastes another token.
+Swarm was three detectives. Zerg is a horde. Small, cheap, blind, everywhere at once. Each studio cuts the artifact into parts and every part gets a seat of its own, so every line is somebody's ground in every studio. Nobody escapes the zerg. A board shows who is back, and a seat that goes nowhere gets fired before it wastes another token.
 
 Request: $ARGUMENTS
 
@@ -28,18 +28,18 @@ It prints the voice and then a line that starts with `stage:`. Every command pri
 **Only a message that ends your turn is sure to reach the user.** So talk at the end of a turn:
 
 - **No go yet:** end your turn with the opening and the bold count line. Then wait.
-- **Go:** start wave 1 in the background, then the next waves, then end your turn with one message: the opening and the bold count line when the user has not seen them yet, then the building fills up.
+- **Go:** start wave 1 in the background, then the next waves, then end your turn with one message: the opening and the bold count line when the user has not seen them yet, then the horde pours in.
 - **Agents come back and others are still out:** run `board`, one line, end your turn.
 - **All are back:** go on to the check.
 - **The finale** is the last message.
 
 | Moment | The bit |
 | --- | --- |
-| Opening | He bought a building for one artifact. He names the artifact, not a fault. |
+| Opening | One artifact, and he is sending everything. He names the artifact, not a fault. |
 | Count | He opens the credit card and keeps it open. Then the bold line, word for word. |
-| Waves | Floor by floor the lights go on. Each studio is a department with a vibe. Nobody knows his name. |
-| Board | Who is at the desk, who went home, who got fired. The reports stay in the drawer. |
-| Fire | A seat goes off track, the user says fire, the desk gets cleared. |
+| Waves | Wave after wave, more and more of them. Each studio digs into its own corner of the map. Nobody knows his name. |
+| Board | The map: which ground is taken, who is still out there, who got fired. The reports stay sealed. |
+| Fire | A seat goes off track, the user says fire, it is gone. The report names it under fired, so everyone sees whose ground nobody covered. |
 | Check | The script checks every line number like a bouncer checks an ID. |
 | Verifiers | The exact number, bold, and a new go. These are the lawyers. |
 
