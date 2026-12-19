@@ -1,0 +1,167 @@
+import contextlib
+import importlib.util
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "skills" / "zerg" / "scripts" / "zerg.py"
+SPEC = importlib.util.spec_from_file_location("zerg", SCRIPT)
+zerg = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(zerg)
+
+STUDIOS = "correctness,security,tests"
+QUESTION = "Review src/shop.py.\nIntent: show 20 items per page.\nQuestion: what is wrong with it?\n"
+CODE = "".join(f"line {n}\n" for n in range(1, 21))
+
+
+def reply(seat, findings=(), verdict="fail"):
+    data = {"lens": seat, "verdict": verdict, "findings": list(findings)}
+    return f"My review.\n\n```json\n{json.dumps(data)}\n```\n"
+
+
+def finding(evidence, severity="important"):
+    return {"severity": severity, "claim": "the page drops the last item", "evidence": evidence, "fix": "use <="}
+
+
+def run(argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = zerg.main(argv)
+        except SystemExit as exit_:
+            code = exit_.code if isinstance(exit_.code, int) else 1
+            err.write(str(exit_.code))
+    return code, out.getvalue(), err.getvalue()
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.top = Path(self.tmp.name)
+        self.root = self.top / "repo"
+        (self.root / "src").mkdir(parents=True)
+        (self.root / "src" / "shop.py").write_text(CODE, encoding="utf-8")
+        self.dir = self.top / "zerg"
+        self.question = self.top / "question.txt"
+        self.question.write_text(QUESTION, encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def brief(self, seats="12", studios=STUDIOS):
+        return run([
+            "brief", "--question", str(self.question), "--studios", studios, "--seats", seats,
+            "--root", str(self.root), "--dir", str(self.dir),
+        ])
+
+    def answer_all(self, skip=()):
+        state = json.loads((self.dir / "zerg.json").read_text(encoding="utf-8"))
+        for entry in state["seats"]:
+            if entry["seat"] in skip:
+                continue
+            body = reply(entry["seat"], [finding("src/shop.py:4")] if entry["number"] == 1 else [])
+            (self.dir / "replies" / f"{entry['seat']}.md").write_text(body, encoding="utf-8")
+        return state
+
+
+class VoiceTest(Base):
+    def test_count_line_names_seats_studios_and_waves(self):
+        code, out, _ = run(["voice", "--seats", "30", "--studios", "6"])
+        self.assertEqual(code, 0)
+        self.assertIn("**Agents: 30 reviewers in 6 studios, started in 3 waves of at most 10", out)
+        self.assertIn("Go? yes or no**", out)
+
+    def test_go_replaces_the_question(self):
+        _, out, _ = run(["voice", "--seats", "10", "--studios", "3", "--go"])
+        self.assertIn("You said go.**", out)
+
+    def test_fewer_than_ten_seats_is_refused_with_the_command(self):
+        code, _, err = run(["voice", "--seats", "6", "--studios", "3"])
+        self.assertEqual(code, 1)
+        self.assertIn("--seats must be 10 to 60", err)
+        self.assertIn("zerg.py voice", err)
+
+
+class BriefTest(Base):
+    def test_seats_spread_over_studios_with_their_own_reply_file(self):
+        code, out, _ = self.brief(seats="11")
+        self.assertEqual(code, 0)
+        state = json.loads((self.dir / "zerg.json").read_text(encoding="utf-8"))
+        per = [sum(e["studio"] == s for e in state["seats"]) for s in STUDIOS.split(",")]
+        self.assertEqual(per, [4, 4, 3])
+        text = (self.dir / "briefs" / "security-2.txt").read_text(encoding="utf-8")
+        self.assertIn("Your lens: security-2", text)
+        self.assertIn("seat: 2 of 4 in the security studio", text)
+        self.assertIn(str(self.dir.resolve() / "replies" / "security-2.md"), text)
+        self.assertIn("wave 2:", out)
+
+    def test_unknown_studio_is_refused(self):
+        code, _, err = self.brief(studios="correctness,security,vibes")
+        self.assertEqual(code, 1)
+        self.assertIn("unknown lens 'vibes'", err)
+
+    def test_second_brief_in_the_same_folder_is_refused(self):
+        self.brief()
+        code, _, err = self.brief()
+        self.assertEqual(code, 1)
+        self.assertIn("use a new --dir", err)
+
+
+class BoardTest(Base):
+    def test_board_counts_back_out_fired_and_never_shows_content(self):
+        self.brief(seats="10")
+        state = self.answer_all(skip=("tests-1", "tests-2"))
+        (self.dir / "replies" / "security-3.md").write_text("no json here", encoding="utf-8")
+        run(["fire", "--dir", str(self.dir), "--seat", "tests-2"])
+        code, out, _ = run(["board", "--dir", str(self.dir)])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(state["seats"]), 10)
+        self.assertIn("totals: 7 back, 1 out, 1 fired, 1 back but unreadable", out)
+        self.assertNotIn("drops the last item", out)
+
+    def test_fire_refuses_a_seat_that_does_not_exist(self):
+        self.brief()
+        code, _, err = run(["fire", "--dir", str(self.dir), "--seat", "security-99"])
+        self.assertEqual(code, 1)
+        self.assertIn("not a seat of this zerg", err)
+
+
+class CheckTest(Base):
+    def test_check_groups_every_seat_on_one_place_and_leaves_fired_out(self):
+        self.brief(seats="12")
+        self.answer_all()
+        run(["fire", "--dir", str(self.dir), "--seat", "tests-4"])
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("agents: 1 verifiers, at most 0 reruns", out)
+        self.assertNotIn("tests-4", out)
+        self.assertTrue((self.dir / "fired" / "tests-4.md").is_file())
+
+    def test_missing_seat_is_named_for_a_rerun(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("correctness-2",))
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("rerun once with the same brief: correctness-2", out)
+
+    def test_report_names_fired_seats(self):
+        self.brief(seats="10")
+        state = self.answer_all()
+        run(["fire", "--dir", str(self.dir), "--seat", "tests-1"])
+        run(["check", "--dir", str(self.dir)])
+        ids = json.loads((self.dir / "findings.json").read_text(encoding="utf-8"))["groups"]["G1"]
+        data = {"group": "G1", "verdicts": [
+            {"id": fid, "verdict": "confirmed", "evidence": "src/shop.py:4", "why": "off by one"} for fid in ids
+        ]}
+        (self.dir / "verdicts" / "G1.md").write_text(f"```json\n{json.dumps(data)}\n```\n", encoding="utf-8")
+        code, out, _ = run(["report", "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("guilty=src/shop.py:4", out)
+        self.assertIn("fired: tests-1", out)
+        self.assertEqual(len(state["seats"]), 10)
+
+
+if __name__ == "__main__":
+    unittest.main()

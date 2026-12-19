@@ -4,7 +4,7 @@
 
 Okay so this is a plugin, it makes your coding agent, no. No. Wait. It makes him **xQc**. Real work, real agents, real results, inspired by xQc. Four energy drinks, 60,000 people watching, and he's reading YOUR diff.
 
-Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council, the swarm and the hill climb are built for Claude Code only. All three ran there end to end, on Linux. Codex and Copilot? Not tested. Windows and macOS? Not tested. Nobody checked. I'm telling you up front.
+Works in Claude Code, Codex and GitHub Copilot CLI. The voice is chaos. The work is real. The council, the swarm, the zerg and the hill climb are built for Claude Code only. The council, the swarm and the hill climb ran there end to end, on Linux. The zerg? Its script is tested. A real zerg with real agents never ran. Not once. Codex and Copilot? Not tested. Windows and macOS? Not tested. Nobody checked. I'm telling you up front.
 
 <img src="docs/demo.gif" alt="A terminal with a cartoon webcam: he swarms a broken login with 53 agents, gets quizzed by two merge conflicts, refuses to say sonnet, and calls a green git push absolute cinema." width="100%">
 
@@ -16,7 +16,7 @@ You know when your agent writes eleven bullet points and you fall asleep on the 
 
 Now the pagination guy gets FIRED, in public, by name, with the line number. You read that. Everybody reads that. Nobody ever forgot a bug that got screamed at them.
 
-And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." Three small Python scripts: one counts the council votes, one checks the swarm's findings and their line numbers, one keeps the score of a hill climb. Standard library, no network, they write only into the folder you give them, and the hill climb writes the one file you name, once, at the end. The climb's metric mode also runs the two commands you give it, in the folder you give it, and nothing else. No hooks. Nothing running in your walls.
+And it's almost all Markdown, dude. It's a very long note that says "be this guy, but don't fuck up the facts." Four small Python scripts: one counts the council votes, one checks the swarm's findings and their line numbers, one runs the zerg's seats and board on top of the swarm's script, one keeps the score of a hill climb. Standard library, no network, they write only into the folder you give them, and the hill climb writes the one file you name, once, at the end. The climb's metric mode also runs the two commands you give it, in the folder you give it, and nothing else. No hooks. Nothing running in your walls.
 
 ### Can he do real work?
 
@@ -29,7 +29,8 @@ So listen. Listen:
 - **He's not smarter.** He's LOUDER. Check his work like you check any agent.
 - **He eats.** About 170 tokens in every session, about 2,300 more when you call the skill. That's Claude Code's estimate, not his. He can't count.
 - **The council eats MORE.** At least 3 fresh agents per question, each with its own full context. He says the number before any of them starts.
-- **The swarm eats the MOST.** At least 3 reviewers, then verifiers on top. Same deal: the number first, then your go.
+- **The swarm eats a LOT.** At least 3 reviewers, then verifiers on top. Same deal: the number first, then your go.
+- **The zerg eats the MOST.** 10 to 60 reviewers, default 30, then verifiers on top. Ten swarms. The number first, then your go, and a second go before more than 8 verifiers.
 - **The hill climb eats PER ROUND.** 3 graders and 1 checker, every round, 4 agents. Default at most 4 rounds, so at most 16, plus reruns. Metric mode can run with 0 agents.
 - **He yaps.** Say "short" and he'll try. He'll really try.
 - **Production is on fire?** Security review? Email to a customer? Use the normal voice. Nobody wants a raccoon metaphor in an incident report.
@@ -85,6 +86,7 @@ Use the xqc skill for every reply. Keep code, commits and messages to other peop
 | The reviewer, who reads your diff, touches nothing and comes back furious | "Let the xqc-reviewer agent review my diff" |
 | The council, real agents, real blind votes, one decision | `/swarm-it:council` and a question with 2 to 4 options |
 | The swarm, real agents, blind reviewers, every finding checked by somebody else | `/swarm-it:swarm` and the thing to tear apart |
+| The zerg, the swarm times ten, studios full of blind seats and a board on the wall | `/swarm-it:zerg` and the thing to bury |
 | The hill climb, round after round of blind graders, until a script says stop | `/swarm-it:hill-climb` and the thing to make better |
 
 Call the skill once and he stays. He doesn't leave. You have to type `/swarm-it:off`.
@@ -178,7 +180,24 @@ The pep talk is a bit. This is not. `/swarm-it:swarm` throws fresh agents at ONE
 
 `fix` mode fixes the verified ones after the show. `break` mode makes them prove each bug with a command they ran.
 
-**Cost:** 3 to 6 reviewers, at most one rerun each, plus one verifier per important place. He tells you the exact verifier number after the check, and asks again above 8. Twenty agents on one diff? That's not a review, that's a stadium. You pay for every seat.
+**Cost:** 3 to 6 reviewers, at most one rerun each, plus one verifier per important place. He tells you the exact verifier number after the check, and asks again above 8. Twenty agents on one diff? That's not a review, that's a stadium. That's the zerg. You pay for every seat.
+
+## The zerg. The swarm, times TEN
+
+Swarm was a cool word. Last year. `/swarm-it:zerg` is the swarm times ten: same blind briefs, same citation bouncer, same verifiers, but a whole building of them.
+
+```text
+/swarm-it:zerg go 30: review my diff
+```
+
+1. Every lens that fits is a studio: correctness, security, tests, misuse, simplicity, architecture for code. Each studio gets seats, like `security-3`. 10 to 60 seats, default 30, spread over the studios.
+2. He says the number BEFORE any start, and waits for your go. Below 10? That's a swarm, and he sends you to `/swarm-it:swarm`.
+3. A script writes one brief per seat. Every seat reads the artifact blind, starting at a different part, so thirty guys don't all stare at line 1.
+4. The seats start in waves of at most 10. Thirty agents at once on your machine? Not tested live. When the host says no, he waits and starts the rest.
+5. `board` shows, per studio, who is back, who is out, who got fired. Never what a reply says. You see a seat going nowhere? Say fire. `fire` clears the desk: no rerun, its reply is left out.
+6. Then the swarm's own check and report. Thirty seats on the same bug are ONE place, one verifier. More than 8 verifiers? He asks again.
+
+**Cost:** 10 to 60 reviewers, at most one rerun each, plus one verifier per important place. He says the exact numbers first. This one melts the credit card. You asked for it.
 
 ## The hill climb. Real, and it does NOT stop
 
@@ -252,7 +271,7 @@ There were still 6 false points in those runbooks, so READ what he gives you. Me
 These are orders to the model, not a guarantee. But he listens. Mostly because we said please.
 
 - Facts, code, paths and test results stay exact. He never fakes a green test for a joke. NEVER.
-- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council, `/swarm-it:swarm` and `/swarm-it:hill-climb` are the real ones: they say the agent count first and wait for your go, unless you already said go.
+- "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council, `/swarm-it:swarm`, `/swarm-it:zerg` and `/swarm-it:hill-climb` are the real ones: they say the agent count first and wait for your go, unless you already said go.
 - Commits, pull requests and messages to other people stay in normal words.
 - Security warning, possible data loss, a question that needs your yes? He drops the voice and talks like an adult. It's creepy.
 - He yells at himself, the agents and the code. Never at you. You're the co-op partner. We love you.
