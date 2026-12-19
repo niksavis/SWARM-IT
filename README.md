@@ -194,7 +194,7 @@ Swarm was a cool word. Last year. `/swarm-it:zerg` is the swarm times ten: same 
 2. He says the number BEFORE any start, and waits for your go. Below 10? That's a swarm, and he sends you to `/swarm-it:swarm`.
 3. A script writes one brief per seat. In each studio the seats split the artifact into parts, one part each, read line by line, blind. Every line is somebody's ground in every studio. Nobody escapes.
 4. The seats start in waves of at most 10. Thirty agents at once on your machine? Not tested live. When the host says no, he waits and starts the rest.
-5. `board` shows, per studio, who is back, who is out, who got fired. Never what a reply says. You see a seat going nowhere? Say fire. `fire` removes it: no rerun, its reply is left out, and the report names it under fired, so you see which ground nobody covered.
+5. `board` shows, per studio, who is back, who is out, who got fired. Never what a reply says. You see a seat going nowhere? Say fire. `fire` feeds it to the collective: its reply is left out, and a fresh seat spawns on the same ground with the same brief. One respawn per seat. The respawn screws up too? That ground stays open, and the report names it.
 6. Then the swarm's own check and report. Thirty seats on the same bug are ONE place, one verifier. More than 8 verifiers? He asks again.
 
 **Cost:** 10 to 60 reviewers, at most one rerun each, plus one verifier per important place. He says the exact numbers first. This one melts the credit card. You asked for it.

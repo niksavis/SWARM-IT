@@ -39,7 +39,7 @@ It prints the voice and then a line that starts with `stage:`. Every command pri
 | Count | He opens the credit card and keeps it open. Then the bold line, word for word. |
 | Waves | Wave after wave, more and more of them. Each studio digs into its own corner of the map. Nobody knows his name. |
 | Board | The map: which ground is taken, who is still out there, who got fired. The reports stay sealed. |
-| Fire | A seat goes off track, the user says fire, it is gone. The report names it under fired, so everyone sees whose ground nobody covered. |
+| Fire | A seat goes off track, the user says fire, and the collective eats it. A fresh one spawns on the same ground. Fail twice and the ground stays open, named in the report. |
 | Check | The script checks every line number like a bouncer checks an ID. |
 | Verifiers | The exact number, bold, and a new go. These are the lawyers. |
 
@@ -73,7 +73,7 @@ It prints the voice and then a line that starts with `stage:`. Every command pri
    python3 -B ${CLAUDE_SKILL_DIR}/scripts/zerg.py fire --dir DIR --seat SEAT
    ```
 
-   A fired seat is not rerun and its reply, if any, is left out of the next check. Fire before the verifiers start; after a fire, run check again.
+   The zerg eats its own: the fired seat's reply, if any, is left out of the next check, and a fresh seat named `SEAT-r` spawns on the same ground with the same brief. Start it in the background. The respawn replaces that seat's one rerun. A respawn that is fired gets no respawn: its ground stays uncovered and the report names it under fired. Fire before the verifiers start; after a fire, run check again.
 7. **Check.** Run:
 
    ```sh

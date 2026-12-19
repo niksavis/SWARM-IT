@@ -121,7 +121,8 @@ class BoardTest(Base):
         code, out, _ = run(["board", "--dir", str(self.dir)])
         self.assertEqual(code, 0)
         self.assertEqual(len(state["seats"]), 10)
-        self.assertIn("totals: 7 back, 1 out, 1 fired, 1 back but unreadable", out)
+        self.assertIn("totals: 7 back, 2 out, 1 fired, 1 back but unreadable", out)
+        self.assertIn("2:fired; 3:back; 2r:out", out)
         self.assertNotIn("drops the last item", out)
 
     def test_fire_refuses_a_seat_that_does_not_exist(self):
@@ -136,10 +137,12 @@ class CheckTest(Base):
         self.brief(seats="12")
         self.answer_all()
         run(["fire", "--dir", str(self.dir), "--seat", "tests-4"])
+        (self.dir / "replies" / "tests-4-r.md").write_text(reply("tests-4-r"), encoding="utf-8")
         code, out, _ = run(["check", "--dir", str(self.dir)])
         self.assertEqual(code, 0, out)
         self.assertIn("agents: 1 verifiers, at most 0 reruns", out)
-        self.assertNotIn("tests-4", out)
+        self.assertNotIn("- tests-4:", out)
+        self.assertIn("- tests-4-r: ran", out)
         self.assertTrue((self.dir / "fired" / "tests-4.md").is_file())
 
     def test_missing_seat_is_named_for_a_rerun(self):
@@ -153,6 +156,7 @@ class CheckTest(Base):
         self.brief(seats="10")
         state = self.answer_all()
         run(["fire", "--dir", str(self.dir), "--seat", "tests-1"])
+        (self.dir / "replies" / "tests-1-r.md").write_text(reply("tests-1-r"), encoding="utf-8")
         run(["check", "--dir", str(self.dir)])
         ids = json.loads((self.dir / "findings.json").read_text(encoding="utf-8"))["groups"]["G1"]
         data = {"group": "G1", "verdicts": [
@@ -222,6 +226,43 @@ class ReviewFixTest(Base):
         wave = next(line for line in out.splitlines() if line.startswith("wave 1:"))
         for studio in STUDIOS.split(","):
             self.assertIn(f"{studio}-1", wave)
+
+
+class RespawnTest(Base):
+    def test_fired_seat_respawns_once_on_the_same_ground(self):
+        self.brief(seats="10")
+        code, out, _ = run(["fire", "--dir", str(self.dir), "--seat", "correctness-2"])
+        self.assertEqual(code, 0)
+        self.assertIn("respawn: correctness-2-r takes the same ground", out)
+        text = (self.dir / "briefs" / "correctness-2-r.txt").read_text(encoding="utf-8")
+        self.assertIn("Your lens: correctness-2-r", text)
+        self.assertIn("Your ground: part 2 of 4.", text)
+        code, out, _ = run(["fire", "--dir", str(self.dir), "--seat", "correctness-2-r"])
+        self.assertEqual(code, 0)
+        self.assertIn("no respawn: correctness-2-r was already the respawn of correctness-2", out)
+        self.assertFalse((self.dir / "briefs" / "correctness-2-r-r.txt").exists())
+
+    def test_firing_twice_is_refused(self):
+        self.brief(seats="10")
+        run(["fire", "--dir", str(self.dir), "--seat", "tests-1"])
+        code, _, err = run(["fire", "--dir", str(self.dir), "--seat", "tests-1"])
+        self.assertEqual(code, 1)
+        self.assertIn("tests-1 is already fired", err)
+
+    def test_check_waits_for_the_respawn_and_reads_it(self):
+        self.brief(seats="10")
+        self.answer_all()
+        run(["fire", "--dir", str(self.dir), "--seat", "tests-2"])
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("rerun once with the same brief: tests-2-r", out)
+        (self.dir / "replies" / "tests-2-r.md").write_text(reply("tests-2-r"), encoding="utf-8")
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("- tests-2-r: ran", out)
+        _, board, _ = run(["board", "--dir", str(self.dir)])
+        self.assertIn("2:fired", board)
+        self.assertIn("2r:back", board)
 
 
 if __name__ == "__main__":

@@ -147,7 +147,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
     for entry in plan:
         path = briefs / f"{entry['seat']}.txt"
         path.write_text(seat_brief(question, entry, known[entry["studio"]], root, replies), encoding="utf-8")
-    state = {"root": str(root), "studios": studios, "seats": plan}
+    state = {"root": str(root), "question": question, "studios": studios, "seats": plan}
     state_path(base).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     print(f"briefs: {briefs} ({len(plan)} files, one per seat)")
     print(f"replies: {replies}")
@@ -190,7 +190,8 @@ def cmd_board(args: argparse.Namespace) -> int:
             status = seat_status(replies, entry["seat"], fired)
             key = "unreadable" if status == "back, unreadable" else status
             totals[key] += 1
-            cells.append(f"{entry['number']}:{status}")
+            label = f"{entry['number']}{'r' if entry.get('respawn_of') else ''}"
+            cells.append(f"{label}:{status}")
         print(f"- {studio}: {'; '.join(cells)}")
     print(
         f"totals: {totals['back']} back, {totals['out']} out, {totals['fired']} fired, "
@@ -203,9 +204,11 @@ def cmd_board(args: argparse.Namespace) -> int:
 def cmd_fire(args: argparse.Namespace) -> int:
     state = load_state(args.dir)
     base = args.dir.resolve()
-    seats = {entry["seat"] for entry in state["seats"]}
+    seats = {entry["seat"]: entry for entry in state["seats"]}
     if args.seat not in seats:
         raise UsageError(f"--seat {args.seat!r} is not a seat of this zerg; board lists them")
+    if args.seat in fired_seats(base):
+        raise SystemExit(f"zerg: {args.seat} is already fired")
     verdicts = base / "verdicts"
     if verdicts.is_dir() and any(verdicts.glob("*.md")):
         raise SystemExit("zerg: the verifiers already answered; fire a seat before the verifiers start")
@@ -214,9 +217,24 @@ def cmd_fire(args: argparse.Namespace) -> int:
     (folder / f"{args.seat}.txt").write_text("fired\n", encoding="utf-8")
     reply = base / "replies" / f"{args.seat}.md"
     print(f"fired: {args.seat}; its reply is left out of the next check" + (" (a reply was already there)" if reply.exists() else ""))
+    entry = seats[args.seat]
+    if entry.get("respawn_of"):
+        print(f"no respawn: {args.seat} was already the respawn of {entry['respawn_of']}; its ground stays uncovered")
+    else:
+        spawn = {**entry, "seat": f"{args.seat}-r", "respawn_of": args.seat}
+        known = swarm.load_lenses()
+        brief = base / "briefs" / f"{spawn['seat']}.txt"
+        brief.write_text(
+            seat_brief(state["question"], spawn, known[spawn["studio"]], Path(state["root"]), base / "replies"),
+            encoding="utf-8",
+        )
+        state["seats"].append(spawn)
+        state_path(base).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        print(f"respawn: {spawn['seat']} takes the same ground; brief {brief}")
+        print("stage: start the respawn in the background with its brief. It replaces the seat's one rerun.")
     if (base / "findings.json").exists():
         print("stage: check already ran. Run check again before the verifiers start.")
-    print("stage: stop that agent if it still runs. Its seat is not rerun.")
+    print("stage: stop the fired agent if it still runs.")
     return 0
 
 
