@@ -177,7 +177,7 @@ class ReviewFixTest(Base):
         run(["check", "--dir", str(self.dir)])
         code, out, _ = run(["fire", "--dir", str(self.dir), "--seat", "correctness-1"])
         self.assertEqual(code, 0)
-        self.assertIn("Run check again", out)
+        self.assertIn("then run check", out)
         code, _, err = run(["report", "--dir", str(self.dir)])
         self.assertEqual(code, 1)
         self.assertIn("correctness-1 was fired after the check", err)
@@ -263,6 +263,38 @@ class RespawnTest(Base):
         _, board, _ = run(["board", "--dir", str(self.dir)])
         self.assertIn("2:fired", board)
         self.assertIn("2r:back", board)
+
+
+class SecondReviewTest(Base):
+    def test_old_state_without_question_fires_without_respawn_and_without_crash(self):
+        self.brief(seats="10")
+        path = self.dir / "zerg.json"
+        state = json.loads(path.read_text(encoding="utf-8"))
+        del state["question"]
+        path.write_text(json.dumps(state), encoding="utf-8")
+        code, out, _ = run(["fire", "--dir", str(self.dir), "--seat", "tests-1"])
+        self.assertEqual(code, 0)
+        self.assertIn("no respawn: this zerg.json was written before respawns existed", out)
+
+    def test_respawn_message_says_wait_and_counts_the_agent(self):
+        self.brief(seats="10")
+        _, out, _ = run(["fire", "--dir", str(self.dir), "--seat", "tests-1"])
+        self.assertIn("It is one more agent", out)
+        self.assertIn("wait until the respawn is back, then run check", out)
+        self.assertNotIn("replaces", out)
+
+    def test_count_line_names_respawns(self):
+        _, out, _ = run(["voice", "--seats", "10", "--studios", "3"])
+        self.assertIn("plus 1 respawn per seat you fire", out)
+
+    def test_check_survives_a_reply_that_is_not_utf8_and_asks_for_a_rerun(self):
+        self.brief(seats="10")
+        self.answer_all()
+        (self.dir / "replies" / "tests-2.md").write_bytes(b"\xff\xfe broken")
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("unreadable: tests-2", out)
+        self.assertIn("rerun once with the same brief: tests-2", out)
 
 
 if __name__ == "__main__":

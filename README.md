@@ -197,7 +197,7 @@ Swarm was a cool word. Last year. `/swarm-it:zerg` is the swarm times ten: same 
 5. `board` shows, per studio, who is back, who is out, who got fired. Never what a reply says. You see a seat going nowhere? Say fire. `fire` feeds it to the collective: its reply is left out, and a fresh seat spawns on the same ground with the same brief. One respawn per seat. The respawn screws up too? That ground stays open, and the report names it.
 6. Then the swarm's own check and report. Thirty seats on the same bug are ONE place, one verifier. More than 8 verifiers? He asks again.
 
-**Cost:** 10 to 60 reviewers, at most one rerun each, plus one verifier per important place. He says the exact numbers first. This one melts the credit card. You asked for it.
+**Cost:** 10 to 60 reviewers, at most one rerun each, one more agent for each seat you fire, plus one verifier per important place. He says the exact numbers first. This one melts the credit card. You asked for it.
 
 ## The hill climb. Real, and it does NOT stop
 

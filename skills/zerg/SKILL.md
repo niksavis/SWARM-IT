@@ -73,7 +73,7 @@ It prints the voice and then a line that starts with `stage:`. Every command pri
    python3 -B ${CLAUDE_SKILL_DIR}/scripts/zerg.py fire --dir DIR --seat SEAT
    ```
 
-   The zerg eats its own: the fired seat's reply, if any, is left out of the next check, and a fresh seat named `SEAT-r` spawns on the same ground with the same brief. Start it in the background. The respawn replaces that seat's one rerun. A respawn that is fired gets no respawn: its ground stays uncovered and the report names it under fired. Fire before the verifiers start; after a fire, run check again.
+   The zerg eats its own: the fired seat's reply, if any, is left out of the next check, and a fresh seat named `SEAT-r` spawns on the same ground with the same brief. Start it in the background: it is one more agent, so say so. Wait until it is back, then run check; never rerun a respawn that is still out. A respawn that is fired gets no respawn: its ground stays uncovered and the report names it under fired. Fire before the verifiers start.
 7. **Check.** Run:
 
    ```sh

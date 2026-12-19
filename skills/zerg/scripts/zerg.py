@@ -106,7 +106,7 @@ def count_line(seats: int, studios: int, go: bool) -> str:
     waves = -(-seats // WAVE)
     return (
         f"**Agents: {seats} reviewers in {studios} studios, started in {waves} waves of at most {WAVE}, "
-        f"at most {seats} reruns, then at most 1 verifier per important place. "
+        f"at most {seats} reruns, plus 1 respawn per seat you fire, then at most 1 verifier per important place. "
         f"I say the exact verifier number and ask again before they start. {end}**"
     )
 
@@ -212,15 +212,14 @@ def cmd_fire(args: argparse.Namespace) -> int:
     verdicts = base / "verdicts"
     if verdicts.is_dir() and any(verdicts.glob("*.md")):
         raise SystemExit("zerg: the verifiers already answered; fire a seat before the verifiers start")
-    folder = base / "fired"
-    folder.mkdir(exist_ok=True)
-    (folder / f"{args.seat}.txt").write_text("fired\n", encoding="utf-8")
-    reply = base / "replies" / f"{args.seat}.md"
-    print(f"fired: {args.seat}; its reply is left out of the next check" + (" (a reply was already there)" if reply.exists() else ""))
     entry = seats[args.seat]
+    spawn = None
     if entry.get("respawn_of"):
-        print(f"no respawn: {args.seat} was already the respawn of {entry['respawn_of']}; its ground stays uncovered")
+        reason = f"{args.seat} was already the respawn of {entry['respawn_of']}"
+    elif "question" not in state:
+        reason = "this zerg.json was written before respawns existed"
     else:
+        reason = ""
         spawn = {**entry, "seat": f"{args.seat}-r", "respawn_of": args.seat}
         known = swarm.load_lenses()
         brief = base / "briefs" / f"{spawn['seat']}.txt"
@@ -230,10 +229,19 @@ def cmd_fire(args: argparse.Namespace) -> int:
         )
         state["seats"].append(spawn)
         state_path(base).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-        print(f"respawn: {spawn['seat']} takes the same ground; brief {brief}")
-        print("stage: start the respawn in the background with its brief. It replaces the seat's one rerun.")
-    if (base / "findings.json").exists():
-        print("stage: check already ran. Run check again before the verifiers start.")
+    folder = base / "fired"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{args.seat}.txt").write_text("fired\n", encoding="utf-8")
+    reply = base / "replies" / f"{args.seat}.md"
+    print(f"fired: {args.seat}; its reply is left out of the next check" + (" (a reply was already there)" if reply.exists() else ""))
+    if spawn:
+        print(f"respawn: {spawn['seat']} takes the same ground; brief {base / 'briefs' / (spawn['seat'] + '.txt')}")
+        print("stage: start the respawn in the background with its brief. It is one more agent: say so.")
+        print("stage: wait until the respawn is back, then run check. Never rerun a respawn that is still out.")
+    else:
+        print(f"no respawn: {reason}; its ground stays uncovered")
+        if (base / "findings.json").exists():
+            print("stage: run check again before the verifiers start.")
     print("stage: stop the fired agent if it still runs.")
     return 0
 
@@ -250,6 +258,16 @@ def cmd_check(args: argparse.Namespace) -> int:
     if len(seats) < 3:
         raise SystemExit(f"zerg: only {len(seats)} seats are not fired; a zerg needs at least 3 to check")
     replies = base / "replies"
+    for name in seats:
+        reply = replies / f"{name}.md"
+        try:
+            if reply.is_file():
+                reply.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            junk = base / "unreadable"
+            junk.mkdir(exist_ok=True)
+            reply.replace(junk / reply.name)
+            print(f"unreadable: {name} wrote a reply that is not UTF-8; moved to {junk}")
     for name in fired_seats(base):
         reply = replies / f"{name}.md"
         if reply.is_file():
