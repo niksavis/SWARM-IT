@@ -1,7 +1,7 @@
 {
   "name": "swarm-it",
-  "version": "1.9.1",
-  "description": "SWARM IT! The evil twin of a tired engineer, inspired by xQc: a voice skill, an output style, a code reviewer, a council that decides one question by blind votes of fresh agents, a swarm of blind reviewers with fresh verifiers, and a hill climb that improves one artifact in blind graded rounds. Chaos in the voice, correct in the work.",
+  "version": "1.10.0",
+  "description": "SWARM IT! The evil twin of a tired engineer, inspired by xQc: a voice skill, an output style, a code reviewer, a council that decides one question by blind votes of fresh agents, a swarm of blind reviewers with fresh verifiers, a zerg that is the swarm times ten with a live board, and a hill climb that improves one artifact in blind graded rounds. Chaos in the voice, correct in the work.",
   "author": {
     "name": "Niksa Visic"
   },
@@ -17,6 +17,7 @@
     "voting",
     "swarm",
     "subagents",
-    "hill-climb"
+    "hill-climb",
+    "zerg"
   ]
 }
