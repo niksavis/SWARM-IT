@@ -627,7 +627,7 @@ def cmd_board(args: argparse.Namespace) -> int:
         for brief in groups:
             reply = base / "verdicts" / f"{brief.stem}.md"
             print(f"- {brief.stem}: {'back' if reply.is_file() else 'out'}")
-    print("totals: " + ", ".join(f"{count} {status}" for status, count in sorted(counts.items())))
+    print("totals: " + "; ".join(f"{count} {status}" for status, count in sorted(counts.items())))
     print("stage: say who is back, who is out and who was fired. Never what a reply says.")
     return 0
 

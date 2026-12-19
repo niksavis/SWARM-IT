@@ -526,6 +526,7 @@ class BoardAndFireTest(Base):
         self.assertIn("- tests: fired", out)
         self.assertNotIn("drops the last item", out)
         self.assertNotIn("token", out)
+        self.assertIn("totals: 1 back; 1 back, unreadable; 1 fired", out)
 
     def test_fired_lens_is_not_rerun_and_the_report_names_it(self):
         self.go()

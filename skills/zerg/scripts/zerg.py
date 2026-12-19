@@ -211,7 +211,7 @@ def slow_seats(state: dict, base: Path) -> List[str]:
     replies = base / "replies"
     live = [entry for entry in state["seats"] if entry["seat"] not in fired]
     back = [entry for entry in live if (replies / f"{entry['seat']}.md").is_file()]
-    if not live or len(back) * 2 < len(live):
+    if (base / "findings.json").exists() or not live or len(back) * 2 < len(live):
         return []
     helped = {entry["helps"] for entry in state["seats"] if entry.get("helps")}
     return [
@@ -309,14 +309,15 @@ def active_seats(state: dict, base: Path) -> List[str]:
         helper = entry["seat"]
         helper_back = (replies / f"{helper}.md").is_file()
         partner_back = (replies / f"{partner}.md").is_file()
+        if helper not in seats:
+            continue
         if helper_back and not partner_back and partner in seats:
             seats.remove(partner)
             print(f"covered: {partner} by its helper {helper}")
-        elif not helper_back and helper in seats and (partner_back or partner not in seats):
+        elif not helper_back:
             seats.remove(helper)
-            print(f"covered: helper {helper} is not needed")
-        elif not helper_back and helper in seats:
-            seats.remove(helper)
+            if partner_back:
+                print(f"covered: helper {helper} is not needed")
     return seats
 
 
