@@ -695,5 +695,29 @@ class SkillTest(unittest.TestCase):
         self.assertTrue(re.search(r"(?m)^- [a-z-]+: .+$", props))
 
 
+class BoardTest(Base):
+    def test_board_before_any_round(self):
+        self.start()
+        code, out, _ = run(["board", "--dir", str(self.dir)])
+        self.assertEqual(code, 0)
+        self.assertIn("no round yet", out)
+
+    def test_board_shows_graders_and_checker_but_no_grade(self):
+        self.start()
+        run(["brief", "--dir", str(self.dir)])
+        self.answer(9, [finding("shop.py:4")], only=("builder",))
+        (self.folder() / "replies" / "breaker.md").write_text("no json", encoding="utf-8")
+        code, out, _ = run(["board", "--dir", str(self.dir)])
+        self.assertEqual(code, 0)
+        self.assertIn("- builder: back", out)
+        self.assertIn("- breaker: back, unreadable", out)
+        self.assertIn("- user: out", out)
+        self.assertNotIn("9", out.replace("board, round 1", ""))
+        self.answer(9, [finding("shop.py:4")])
+        run(["check", "--dir", str(self.dir)])
+        _, out, _ = run(["board", "--dir", str(self.dir)])
+        self.assertIn("- checker: out", out)
+
+
 if __name__ == "__main__":
     unittest.main()

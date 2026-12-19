@@ -180,6 +180,8 @@ The pep talk is a bit. This is not. `/swarm-it:swarm` throws fresh agents at ONE
 
 `fix` mode fixes the verified ones after the show. `break` mode makes them prove each bug with a command they ran.
 
+And you're not blind anymore. `board` shows who's back, who's out, who's unreadable, never what they found. A detective going nowhere? `fire` him. No rerun, and the report names him. The hill climb has a `board` too: who's still grading this round. No fire there, the score needs all three judges.
+
 **Cost:** 3 to 6 reviewers, at most one rerun each, plus one verifier per important place. He tells you the exact verifier number after the check, and asks again above 8. Twenty agents on one diff? That's not a review, that's a stadium. That's the zerg. You pay for every seat.
 
 ## The zerg. The swarm, times TEN
@@ -195,9 +197,10 @@ Swarm was a cool word. Last year. `/swarm-it:zerg` is the swarm times ten: same 
 3. A script writes one brief per seat. In each studio the seats split the artifact into parts, one part each, read line by line, blind. Every line is somebody's ground in every studio. Nobody escapes.
 4. The seats start in waves of at most 10. Thirty agents at once on your machine? Not tested live. When the host says no, he waits and starts the rest.
 5. `board` shows, per studio, who is back, who is out, who got fired. Never what a reply says. You see a seat going nowhere? Say fire. `fire` feeds it to the collective: its reply is left out, and a fresh seat spawns on the same ground with the same brief. One respawn per seat. The respawn screws up too? That ground stays open, and the report names it.
-6. Then the swarm's own check and report. Thirty seats on the same bug are ONE place, one verifier. More than 8 verifiers? He asks again.
+6. Somebody's slow? Once half the seats are back, the board prints `slow:`, and `help` sends ONE fresh helper to the same ground. First one back takes it, the other is never rerun. No stuck seat holds the whole zerg hostage.
+7. Then the swarm's own check and report. Thirty seats on the same bug are ONE place, one verifier. More than 8 verifiers? He asks again.
 
-**Cost:** 10 to 60 reviewers, at most one rerun each, one more agent for each seat you fire, plus one verifier per important place. He says the exact numbers first. This one melts the credit card. You asked for it.
+**Cost:** 10 to 60 reviewers, at most one rerun each, one more agent for each seat you fire or help, plus one verifier per important place. He says the exact numbers first. This one melts the credit card. You asked for it.
 
 ## The hill climb. Real, and it does NOT stop
 

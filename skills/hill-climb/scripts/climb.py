@@ -893,6 +893,32 @@ def cmd_voice(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_board(args: argparse.Namespace) -> int:
+    base = args.dir.resolve()
+    state = load(base)
+    if not state["rounds"]:
+        print("board: no round yet; run brief")
+        return 0
+    row = state["rounds"][-1]
+    folder = base / "copies" / row["folder"]
+    print(f"board, round {len(state['rounds'])}, stage {row['stage']}:")
+    for grader in GRADERS:
+        reply = folder / "replies" / f"{grader}.md"
+        if not reply.is_file():
+            status = "out"
+        else:
+            try:
+                data, _ = read_reply(folder / "replies", grader, state["properties"])
+            except (UnicodeDecodeError, OSError):
+                data = None
+            status = "back" if data is not None else "back, unreadable"
+        print(f"- {grader}: {status}")
+    if (folder / "checker.txt").is_file():
+        print(f"- checker: {'back' if (folder / 'checker.md').is_file() else 'out'}")
+    print("stage: say who is back and who is out. Never what a reply says, and never a grade before score.")
+    return 0
+
+
 def parser() -> Parser:
     top = Parser(prog="climb.py")
     sub = top.add_subparsers(dest="command", parser_class=Parser)
@@ -909,7 +935,7 @@ def parser() -> Parser:
     start.add_argument("--dir", type=Path, required=True)
     start.add_argument("--cap", type=int, default=4)
     start.set_defaults(run=cmd_start)
-    for name, run in (("brief", cmd_brief), ("check", cmd_check), ("score", cmd_score)):
+    for name, run in (("brief", cmd_brief), ("check", cmd_check), ("score", cmd_score), ("board", cmd_board)):
         item = sub.add_parser(name)
         item.add_argument("--dir", type=Path, required=True)
         item.set_defaults(run=run)

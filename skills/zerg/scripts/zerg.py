@@ -21,6 +21,7 @@ VOICE_CMD = f"{SCRIPT} voice --seats 30 --studios 3 [--go]"
 BRIEF_CMD = f"{SCRIPT} brief --question FILE --studios a,b,c --seats 30 --root ROOT --dir DIR"
 BOARD_CMD = f"{SCRIPT} board --dir DIR"
 FIRE_CMD = f"{SCRIPT} fire --dir DIR --seat SEAT"
+HELP_CMD = f"{SCRIPT} help --dir DIR --seat SEAT"
 CHECK_CMD = f"{SCRIPT} check --dir DIR"
 REPORT_CMD = f"{SCRIPT} report --dir DIR"
 
@@ -106,7 +107,8 @@ def count_line(seats: int, studios: int, go: bool) -> str:
     waves = -(-seats // WAVE)
     return (
         f"**Agents: {seats} reviewers in {studios} studios, started in {waves} waves of at most {WAVE}, "
-        f"at most {seats} reruns, plus 1 respawn per seat you fire, then at most 1 verifier per important place. "
+        f"at most {seats} reruns, plus 1 respawn per seat you fire and 1 helper per slow seat you pick, "
+        "then at most 1 verifier per important place. "
         f"I say the exact verifier number and ask again before they start. {end}**"
     )
 
@@ -190,14 +192,64 @@ def cmd_board(args: argparse.Namespace) -> int:
             status = seat_status(replies, entry["seat"], fired)
             key = "unreadable" if status == "back, unreadable" else status
             totals[key] += 1
-            label = f"{entry['number']}{'r' if entry.get('respawn_of') else ''}"
+            label = f"{entry['number']}{'r' if entry.get('respawn_of') else ''}{'h' if entry.get('helps') else ''}"
             cells.append(f"{label}:{status}")
         print(f"- {studio}: {'; '.join(cells)}")
     print(
         f"totals: {totals['back']} back, {totals['out']} out, {totals['fired']} fired, "
         f"{totals['unreadable']} back but unreadable"
     )
+    slow = slow_seats(state, base)
+    if slow:
+        print(f"slow: {', '.join(slow)}; help --seat SEAT starts one helper on the same ground")
     print("stage: say who is back, who is out and who was fired. Never what a reply says.")
+    return 0
+
+
+def slow_seats(state: dict, base: Path) -> List[str]:
+    fired = fired_seats(base)
+    replies = base / "replies"
+    live = [entry for entry in state["seats"] if entry["seat"] not in fired]
+    back = [entry for entry in live if (replies / f"{entry['seat']}.md").is_file()]
+    if (base / "findings.json").exists() or not live or len(back) * 2 < len(live):
+        return []
+    helped = {entry["helps"] for entry in state["seats"] if entry.get("helps")}
+    return [
+        entry["seat"] for entry in live
+        if not (replies / f"{entry['seat']}.md").is_file()
+        and not entry.get("helps") and entry["seat"] not in helped
+    ]
+
+
+def cmd_help(args: argparse.Namespace) -> int:
+    state = load_state(args.dir)
+    base = args.dir.resolve()
+    seats = {entry["seat"]: entry for entry in state["seats"]}
+    if args.seat not in seats:
+        raise UsageError(f"--seat {args.seat!r} is not a seat of this zerg; board lists them")
+    if (base / "findings.json").exists():
+        raise SystemExit("zerg: check already ran; a helper comes too late")
+    if args.seat not in slow_seats(state, base):
+        raise SystemExit(
+            f"zerg: {args.seat} is not slow; a helper goes only to a seat that is out, "
+            "not fired, not a helper and not helped yet, once at least half the seats are back"
+        )
+    if "question" not in state:
+        raise SystemExit("zerg: this zerg.json was written before helpers existed")
+    entry = seats[args.seat]
+    helper = {**entry, "seat": f"{args.seat}-h", "helps": args.seat}
+    helper.pop("respawn_of", None)
+    known = swarm.load_lenses()
+    brief = base / "briefs" / f"{helper['seat']}.txt"
+    brief.write_text(
+        seat_brief(state["question"], helper, known[helper["studio"]], Path(state["root"]), base / "replies"),
+        encoding="utf-8",
+    )
+    state["seats"].append(helper)
+    state_path(base).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    print(f"helper: {helper['seat']} takes the ground of {args.seat}; brief {brief}")
+    print("the first of the two that is back covers the ground; the other is not rerun")
+    print("stage: start the helper in the background. It is one more agent: say so.")
     return 0
 
 
@@ -248,7 +300,25 @@ def cmd_fire(args: argparse.Namespace) -> int:
 
 def active_seats(state: dict, base: Path) -> List[str]:
     fired = fired_seats(base)
-    return [entry["seat"] for entry in state["seats"] if entry["seat"] not in fired]
+    replies = base / "replies"
+    seats = [entry["seat"] for entry in state["seats"] if entry["seat"] not in fired]
+    for entry in state["seats"]:
+        partner = entry.get("helps")
+        if not partner:
+            continue
+        helper = entry["seat"]
+        helper_back = (replies / f"{helper}.md").is_file()
+        partner_back = (replies / f"{partner}.md").is_file()
+        if helper not in seats:
+            continue
+        if helper_back and not partner_back and partner in seats:
+            seats.remove(partner)
+            print(f"covered: {partner} by its helper {helper}")
+        elif not helper_back:
+            seats.remove(helper)
+            if partner_back:
+                print(f"covered: helper {helper} is not needed")
+    return seats
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -328,6 +398,10 @@ def parser() -> argparse.ArgumentParser:
         command = sub.add_parser(name)
         command.add_argument("--dir", type=Path, required=True)
         command.set_defaults(run=run)
+    helper = sub.add_parser("help")
+    helper.add_argument("--dir", type=Path, required=True)
+    helper.add_argument("--seat", required=True)
+    helper.set_defaults(run=cmd_help)
     fire = sub.add_parser("fire")
     fire.add_argument("--dir", type=Path, required=True)
     fire.add_argument("--seat", required=True)
@@ -340,7 +414,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     command = argv[0] if argv else ""
     usage = {
         "voice": VOICE_CMD, "brief": BRIEF_CMD, "board": BOARD_CMD,
-        "fire": FIRE_CMD, "check": CHECK_CMD, "report": REPORT_CMD,
+        "fire": FIRE_CMD, "help": HELP_CMD, "check": CHECK_CMD, "report": REPORT_CMD,
     }.get(command, f"{BRIEF_CMD}\n  {CHECK_CMD}\n  {REPORT_CMD}")
     try:
         args = parser().parse_args(argv)

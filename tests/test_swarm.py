@@ -510,5 +510,59 @@ class ReportTest(Base):
         self.assertIn("swarm.py report --dir DIR", err)
 
 
+class BoardAndFireTest(Base):
+    def go(self):
+        run(["brief", "--question", str(self.question), "--lenses", LENSES, "--root", str(self.root), "--dir", str(self.dir)])
+
+    def test_board_shows_back_out_unreadable_and_fired_without_content(self):
+        self.go()
+        (self.dir / "replies" / "correctness.md").write_text(reply("correctness", [finding("src/shop.py:4")]), encoding="utf-8")
+        (self.dir / "replies" / "security.md").write_bytes(b"\xff\xfe token check missing")
+        run(["fire", "--lenses", LENSES, "--dir", str(self.dir), "--lens", "tests"])
+        code, out, _ = run(["board", "--lenses", LENSES, "--dir", str(self.dir)])
+        self.assertEqual(code, 0)
+        self.assertIn("- correctness: back", out)
+        self.assertIn("- security: back, unreadable", out)
+        self.assertIn("- tests: fired", out)
+        self.assertNotIn("drops the last item", out)
+        self.assertNotIn("token", out)
+        self.assertIn("totals: 1 back; 1 back, unreadable; 1 fired", out)
+
+    def test_fired_lens_is_not_rerun_and_the_report_names_it(self):
+        self.go()
+        for lens in ("correctness", "security"):
+            (self.dir / "replies" / f"{lens}.md").write_text(reply(lens, [], verdict="pass"), encoding="utf-8")
+        run(["fire", "--lenses", LENSES, "--dir", str(self.dir), "--lens", "tests"])
+        code, out, _ = run(["check", "--lenses", LENSES, "--root", str(self.root), "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("- tests: fired", out)
+        self.assertNotIn("rerun once", out)
+        code, out, _ = run(["report", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("fired: tests", out)
+
+    def test_fire_after_check_blocks_the_report(self):
+        self.go()
+        for lens in LENSES.split(","):
+            (self.dir / "replies" / f"{lens}.md").write_text(reply(lens, [], verdict="pass"), encoding="utf-8")
+        run(["check", "--lenses", LENSES, "--root", str(self.root), "--dir", str(self.dir)])
+        code, out, _ = run(["fire", "--lenses", LENSES, "--dir", str(self.dir), "--lens", "security"])
+        self.assertEqual(code, 0)
+        self.assertIn("Run check again", out)
+        code, _, err = run(["report", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("security was fired after the check", err)
+
+    def test_fire_twice_and_unknown_lens_are_refused(self):
+        self.go()
+        run(["fire", "--lenses", LENSES, "--dir", str(self.dir), "--lens", "tests"])
+        code, _, err = run(["fire", "--lenses", LENSES, "--dir", str(self.dir), "--lens", "tests"])
+        self.assertEqual(code, 1)
+        self.assertIn("already fired", err)
+        code, _, err = run(["fire", "--lenses", LENSES, "--dir", str(self.dir), "--lens", "vibes"])
+        self.assertEqual(code, 1)
+        self.assertIn("not in --lenses", err)
+
+
 if __name__ == "__main__":
     unittest.main()

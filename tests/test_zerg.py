@@ -297,5 +297,89 @@ class SecondReviewTest(Base):
         self.assertIn("rerun once with the same brief: tests-2", out)
 
 
+class HelperTest(Base):
+    def test_no_helper_before_half_the_seats_are_back(self):
+        self.brief(seats="10")
+        self.answer_all(skip=tuple(f"correctness-{n}" for n in range(1, 5)) + ("security-1", "security-2"))
+        code, _, err = run(["help", "--dir", str(self.dir), "--seat", "correctness-1"])
+        self.assertEqual(code, 1)
+        self.assertIn("is not slow", err)
+
+    def test_board_names_slow_seats_and_helper_covers_the_ground(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("tests-2",))
+        _, board, _ = run(["board", "--dir", str(self.dir)])
+        self.assertIn("slow: tests-2;", board)
+        code, out, _ = run(["help", "--dir", str(self.dir), "--seat", "tests-2"])
+        self.assertEqual(code, 0)
+        self.assertIn("helper: tests-2-h takes the ground of tests-2", out)
+        text = (self.dir / "briefs" / "tests-2-h.txt").read_text(encoding="utf-8")
+        self.assertIn("Your ground: part 2 of 3.", text)
+        (self.dir / "replies" / "tests-2-h.md").write_text(reply("tests-2-h"), encoding="utf-8")
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("covered: tests-2 by its helper tests-2-h", out)
+        self.assertNotIn("rerun once", out)
+
+    def test_original_back_first_drops_the_helper(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("tests-2",))
+        run(["help", "--dir", str(self.dir), "--seat", "tests-2"])
+        (self.dir / "replies" / "tests-2.md").write_text(reply("tests-2"), encoding="utf-8")
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("covered: helper tests-2-h is not needed", out)
+
+    def test_neither_back_reruns_only_the_original(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("tests-2",))
+        run(["help", "--dir", str(self.dir), "--seat", "tests-2"])
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("rerun once with the same brief: tests-2\n", out)
+
+    def test_one_helper_per_seat(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("tests-2",))
+        run(["help", "--dir", str(self.dir), "--seat", "tests-2"])
+        code, _, err = run(["help", "--dir", str(self.dir), "--seat", "tests-2"])
+        self.assertEqual(code, 1)
+        self.assertIn("is not slow", err)
+
+    def test_count_line_names_helpers(self):
+        _, out, _ = run(["voice", "--seats", "10", "--studios", "3"])
+        self.assertIn("1 helper per slow seat you pick", out)
+
+
+class ThirdReviewTest(Base):
+    def test_fired_helper_never_covers_the_original(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("correctness-1", "tests-3"))
+        run(["help", "--dir", str(self.dir), "--seat", "correctness-1"])
+        (self.dir / "replies" / "correctness-1-h.md").write_text(reply("correctness-1-h"), encoding="utf-8")
+        run(["fire", "--dir", str(self.dir), "--seat", "correctness-1-h"])
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertNotIn("covered: correctness-1 by", out)
+        self.assertIn("rerun once with the same brief: correctness-1, tests-3", out)
+
+    def test_respawned_helper_that_is_back_covers_the_original(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("correctness-1",))
+        run(["help", "--dir", str(self.dir), "--seat", "correctness-1"])
+        run(["fire", "--dir", str(self.dir), "--seat", "correctness-1-h"])
+        (self.dir / "replies" / "correctness-1-h-r.md").write_text(reply("correctness-1-h-r"), encoding="utf-8")
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("covered: correctness-1 by its helper correctness-1-h-r", out)
+
+    def test_board_prints_no_slow_line_after_check(self):
+        self.brief(seats="10")
+        self.answer_all(skip=("tests-3",))
+        run(["check", "--dir", str(self.dir)])
+        _, board, _ = run(["board", "--dir", str(self.dir)])
+        self.assertNotIn("slow:", board)
+
+
 if __name__ == "__main__":
     unittest.main()
