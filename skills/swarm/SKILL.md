@@ -62,6 +62,8 @@ Agents cannot run in the background here? Then put the opening and the count lin
    ```
 
 4. **Review.** Start all reviewers in one message, in the background, and end your turn with your message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read DIR/briefs/LENS.txt and do what it says.` Never tell a reviewer your own view or another finding.
+
+   **Board.** While agents are out, and whenever the user asks how it goes, run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/swarm.py board --lenses a,b,c --dir DIR`. It shows each reviewer, and later each verifier, as back, out, unreadable or fired. Say only that, never what a reply says. **Fire.** Only when the user says so, or a reviewer is stuck: stop that agent, then run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/swarm.py fire --lenses a,b,c --dir DIR --lens LENS`. A fired lens is not rerun, its reply is not read, and the report names it. Fire before the verifiers start.
 5. **Check.** Run:
 
    ```sh

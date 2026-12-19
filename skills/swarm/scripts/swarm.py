@@ -25,6 +25,8 @@ BRIEF_CMD = f"{SCRIPT} brief --question FILE --lenses a,b,c --root ROOT --dir DI
 VOICE_CMD = f"{SCRIPT} voice --lenses 3 [--go]"
 CHECK_CMD = f"{SCRIPT} check --lenses a,b,c --root ROOT --dir DIR"
 REPORT_CMD = f"{SCRIPT} report --dir DIR"
+BOARD_CMD = f"{SCRIPT} board --lenses a,b,c --dir DIR"
+FIRE_CMD = f"{SCRIPT} fire --lenses a,b,c --dir DIR --lens LENS"
 
 
 class UsageError(Exception):
@@ -345,8 +347,15 @@ def cmd_check(args: argparse.Namespace) -> int:
         raise SystemExit(f"swarm: {verdicts} already holds verdicts; run report, or use a new --dir")
     rows = []
     findings = []
+    fired = fired_lenses(base, lenses)
     for lens in lenses:
-        data, problem = read_reply(replies, lens)
+        if lens in fired:
+            rows.append({"lens": lens, "status": "fired", "verdict": None, "problem": "fired"})
+            continue
+        try:
+            data, problem = read_reply(replies, lens)
+        except UnicodeDecodeError:
+            data, problem = None, "the reply is not UTF-8"
         if data is None:
             rows.append({"lens": lens, "status": "not run", "verdict": None, "problem": problem})
             continue
@@ -378,7 +387,9 @@ def cmd_check(args: argparse.Namespace) -> int:
     for row in rows:
         mine = [f for f in findings if f["lens"] == row["lens"]]
         counts = ", ".join(f"{sum(f['severity'] == s for f in mine)} {s}" for s in SEVERITIES)
-        if row["status"] == "not run":
+        if row["status"] == "fired":
+            print(f"- {row['lens']}: fired")
+        elif row["status"] == "not run":
             print(f"- {row['lens']}: not run ({row['problem']})")
         else:
             print(f"- {row['lens']}: {row['status']}, verdict {row['verdict']}, {counts}")
@@ -393,7 +404,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     for group in groups:
         print(f"verify: {verify / (group + '.txt')}")
     print(f"verdicts: {verdicts}")
-    reruns = [row["lens"] for row in rows if row["status"] != "ran"]
+    reruns = [row["lens"] for row in rows if row["status"] not in ("ran", "fired")]
     print(f"agents: {len(groups)} verifiers, at most {len(reruns)} reruns")
     if reruns:
         print("stage: rerun these lenses in the background and end your turn with one line in the xQc voice. No verifier yet.")
@@ -488,6 +499,9 @@ def cmd_report(args: argparse.Namespace) -> int:
         groups = state["groups"]
     except (json.JSONDecodeError, KeyError, TypeError):
         raise SystemExit(f"swarm: {state_path} is malformed; run check again")
+    late = [row["lens"] for row in rows if row["status"] != "fired" and row["lens"] in fired_lenses(base, [row["lens"]])]
+    if late:
+        raise SystemExit(f"swarm: {late[0]} was fired after the check; run check again, then verify, then report")
     verdicts = base / "verdicts"
     stray = sorted(p.name for p in verdicts.glob("*.md") if p.stem not in groups) if verdicts.is_dir() else []
     if stray:
@@ -553,6 +567,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         print("- none")
     guilty = [place(members[0]) for members in spots]
     not_run = [row["lens"] for row in rows if row["status"] == "not run"]
+    fired = [row["lens"] for row in rows if row["status"] == "fired"]
     inconclusive = [row["lens"] for row in rows if row["status"] == "inconclusive"]
     unverified = [f for f in open_ if f["id"] not in results]
     print()
@@ -562,12 +577,81 @@ def cmd_report(args: argparse.Namespace) -> int:
         f"{len(refuted)} refuted; nit {sum(f['severity'] == 'nit' for f in minor)}, "
         f"pre-existing {sum(f['severity'] == 'pre-existing' for f in minor)}"
     )
-    print(f"lenses not run: {', '.join(not_run) or 'none'}; inconclusive: {', '.join(inconclusive) or 'none'}")
+    print(
+        f"lenses not run: {', '.join(not_run) or 'none'}; inconclusive: {', '.join(inconclusive) or 'none'}; "
+        f"fired: {', '.join(fired) or 'none'}"
+    )
     print(
         f"cast: guilty={','.join(guilty) or 'none'}; "
         f"refuted={','.join(f['id'] for f in refuted) or 'none'}; not-run={','.join(not_run) or 'none'}"
     )
-    return 0 if not not_run and not inconclusive and not unverified else 1
+    return 0 if not not_run and not inconclusive and not unverified and not fired else 1
+
+
+def fired_lenses(base: Path, lenses: List[str]) -> List[str]:
+    folder = base / "fired"
+    if not folder.is_dir():
+        return []
+    return [lens for lens in lenses if (folder / f"{lens}.txt").is_file()]
+
+
+def reply_status(path: Path, read) -> str:
+    if not path.is_file():
+        return "out"
+    try:
+        data, _ = read()
+    except (UnicodeDecodeError, OSError):
+        data = None
+    return "back" if data is not None else "back, unreadable"
+
+
+def cmd_board(args: argparse.Namespace) -> int:
+    lenses = lens_list(args.lenses)
+    base = args.dir.resolve()
+    replies = base / "replies"
+    if not replies.is_dir():
+        raise UsageError(f"--dir {args.dir} has no replies folder; run brief first")
+    fired = fired_lenses(base, lenses)
+    print("board, reviewers:")
+    counts: Dict[str, int] = {}
+    for lens in lenses:
+        if lens in fired:
+            status = "fired"
+        else:
+            status = reply_status(replies / f"{lens}.md", lambda lens=lens: read_reply(replies, lens))
+        counts[status] = counts.get(status, 0) + 1
+        print(f"- {lens}: {status}")
+    groups = sorted((base / "verify").glob("G*.txt")) if (base / "verify").is_dir() else []
+    if groups:
+        print("board, verifiers:")
+        for brief in groups:
+            reply = base / "verdicts" / f"{brief.stem}.md"
+            print(f"- {brief.stem}: {'back' if reply.is_file() else 'out'}")
+    print("totals: " + ", ".join(f"{count} {status}" for status, count in sorted(counts.items())))
+    print("stage: say who is back, who is out and who was fired. Never what a reply says.")
+    return 0
+
+
+def cmd_fire(args: argparse.Namespace) -> int:
+    lenses = lens_list(args.lenses)
+    base = args.dir.resolve()
+    if args.lens not in lenses:
+        raise UsageError(f"--lens {args.lens!r} is not in --lenses")
+    if not (base / "replies").is_dir():
+        raise UsageError(f"--dir {args.dir} has no replies folder; run brief first")
+    verdicts = base / "verdicts"
+    if verdicts.is_dir() and any(verdicts.glob("*.md")):
+        raise SystemExit("swarm: the verifiers already answered; fire a lens before the verifiers start")
+    folder = base / "fired"
+    if (folder / f"{args.lens}.txt").is_file():
+        raise SystemExit(f"swarm: {args.lens} is already fired")
+    folder.mkdir(exist_ok=True)
+    (folder / f"{args.lens}.txt").write_text("fired\n", encoding="utf-8")
+    print(f"fired: {args.lens}; it is not rerun, its reply is not read, and the report names it")
+    if (base / "findings.json").exists():
+        print("stage: check already ran. Run check again before the verifiers start.")
+    print("stage: stop that agent if it still runs.")
+    return 0
 
 
 def parser() -> Parser:
@@ -592,13 +676,25 @@ def parser() -> Parser:
     report = sub.add_parser("report")
     report.add_argument("--dir", type=Path, required=True)
     report.set_defaults(run=cmd_report)
+    board = sub.add_parser("board")
+    board.add_argument("--lenses", required=True)
+    board.add_argument("--dir", type=Path, required=True)
+    board.set_defaults(run=cmd_board)
+    fire = sub.add_parser("fire")
+    fire.add_argument("--lenses", required=True)
+    fire.add_argument("--dir", type=Path, required=True)
+    fire.add_argument("--lens", required=True)
+    fire.set_defaults(run=cmd_fire)
     return top
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     command = argv[0] if argv else ""
-    usage = {"voice": VOICE_CMD, "brief": BRIEF_CMD, "check": CHECK_CMD, "report": REPORT_CMD}.get(
+    usage = {
+        "voice": VOICE_CMD, "brief": BRIEF_CMD, "check": CHECK_CMD, "report": REPORT_CMD,
+        "board": BOARD_CMD, "fire": FIRE_CMD,
+    }.get(
         command, f"{BRIEF_CMD}\n  {CHECK_CMD}\n  {REPORT_CMD}"
     )
     try:

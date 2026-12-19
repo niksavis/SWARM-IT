@@ -41,7 +41,7 @@ The user started this skill to get the xQc voice. From your first word to your l
    ```
 
 4. **Brief.** Run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py brief --dir DIR`.
-5. **Grade.** Start the 3 graders in one message, in the background, and end your turn with your message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read FILE and do what it says.`, with FILE one of the `brief:` paths. Always new agents, never one from an earlier round. Never tell a grader the round, an earlier grade, or your view.
+5. **Grade.** Start the 3 graders in one message, in the background, and end your turn with your message. Each is a fresh `general-purpose` agent that can write files. Its whole prompt: `Read FILE and do what it says.`, with FILE one of the `brief:` paths. Always new agents, never one from an earlier round. Never tell a grader the round, an earlier grade, or your view. While graders or the checker are out, and whenever the user asks how it goes, run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py board --dir DIR`: who is back and who is out in this round. Say only that, never a grade before score. There is no fire in a climb: the score needs all three graders.
 6. **Check.** Run `python3 -B ${CLAUDE_SKILL_DIR}/scripts/climb.py check --dir DIR`.
 
    Exit 1 names the reruns. Rerun each once with the same brief, then check again. Still failing: stop and tell the user. A round is never scored with fewer than 3 graders.
