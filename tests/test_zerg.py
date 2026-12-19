@@ -163,5 +163,63 @@ class CheckTest(Base):
         self.assertEqual(len(state["seats"]), 10)
 
 
+class ReviewFixTest(Base):
+    def test_fire_after_check_blocks_the_report_until_check_runs_again(self):
+        self.brief(seats="10")
+        self.answer_all()
+        run(["check", "--dir", str(self.dir)])
+        code, out, _ = run(["fire", "--dir", str(self.dir), "--seat", "correctness-1"])
+        self.assertEqual(code, 0)
+        self.assertIn("Run check again", out)
+        code, _, err = run(["report", "--dir", str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("correctness-1 was fired after the check", err)
+
+    def test_fire_after_the_verifiers_answered_is_refused(self):
+        self.brief(seats="10")
+        self.answer_all()
+        run(["check", "--dir", str(self.dir)])
+        (self.dir / "verdicts" / "G1.md").write_text("done", encoding="utf-8")
+        code, _, err = run(["fire", "--dir", str(self.dir), "--seat", "tests-1"])
+        self.assertEqual(code, 1)
+        self.assertIn("fire a seat before the verifiers start", err)
+
+    def test_board_hides_what_a_broken_reply_says(self):
+        self.brief(seats="10")
+        body = '```json\n{"lens": "security-1", "verdict": "fail: token check missing"}\n```\n'
+        (self.dir / "replies" / "security-1.md").write_text(body, encoding="utf-8")
+        (self.dir / "replies" / "security-2.md").write_bytes(b"\xff\xfe broken")
+        code, out, _ = run(["board", "--dir", str(self.dir)])
+        self.assertEqual(code, 0)
+        self.assertNotIn("token check", out)
+        self.assertIn("2 back but unreadable", out)
+
+    def test_brief_refuses_a_folder_that_holds_replies(self):
+        (self.dir / "replies").mkdir(parents=True)
+        (self.dir / "replies" / "correctness.md").write_text("old", encoding="utf-8")
+        code, _, err = self.brief()
+        self.assertEqual(code, 1)
+        self.assertIn("use a new --dir", err)
+
+    def test_more_than_eight_verifiers_gives_no_start_cue(self):
+        (self.root / "src" / "shop.py").write_text("".join(f"line {n}\n" for n in range(1, 61)), encoding="utf-8")
+        self.brief(seats="10")
+        state = json.loads((self.dir / "zerg.json").read_text(encoding="utf-8"))
+        for index, entry in enumerate(state["seats"]):
+            body = reply(entry["seat"], [finding(f"src/shop.py:{1 + 5 * index}")])
+            (self.dir / "replies" / f"{entry['seat']}.md").write_text(body, encoding="utf-8")
+        code, out, _ = run(["check", "--dir", str(self.dir)])
+        self.assertEqual(code, 0, out)
+        self.assertIn("agents: 10 verifiers", out)
+        self.assertNotIn("start the verifiers in the background", out)
+        self.assertIn("10 verifiers is more than 8. Start none yet.", out)
+
+    def test_each_wave_mixes_the_studios(self):
+        _, out, _ = self.brief(seats="30")
+        wave = next(line for line in out.splitlines() if line.startswith("wave 1:"))
+        for studio in STUDIOS.split(","):
+            self.assertIn(f"{studio}-1", wave)
+
+
 if __name__ == "__main__":
     unittest.main()

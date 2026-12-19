@@ -73,7 +73,7 @@ It prints the voice and then a line that starts with `stage:`. Every command pri
    python3 -B ${CLAUDE_SKILL_DIR}/scripts/zerg.py fire --dir DIR --seat SEAT
    ```
 
-   A fired seat is not rerun and its reply, if any, is left out of the check.
+   A fired seat is not rerun and its reply, if any, is left out of the next check. Fire before the verifiers start; after a fire, run check again.
 7. **Check.** Run:
 
    ```sh

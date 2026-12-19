@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.util
+import io
 import json
 import sys
 from pathlib import Path
@@ -130,8 +132,9 @@ def cmd_brief(args: argparse.Namespace) -> int:
         raise UsageError(f"--question {args.question} is empty")
     root = swarm.root_dir(args.root)
     base = args.dir.resolve()
-    if state_path(base).exists():
-        raise SystemExit(f"zerg: {state_path(base)} exists; use a new --dir for each zerg")
+    used = [path for path in (state_path(base), base / "briefs", base / "replies", base / "findings.json") if path.exists()]
+    if used:
+        raise SystemExit(f"zerg: {used[0]} exists; use a new --dir for each zerg")
     known = swarm.load_lenses()
     plan = plan_seats(studios, seats)
     briefs = base / "briefs"
@@ -145,8 +148,9 @@ def cmd_brief(args: argparse.Namespace) -> int:
     state_path(base).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     print(f"briefs: {briefs} ({len(plan)} files, one per seat)")
     print(f"replies: {replies}")
-    for number, start in enumerate(range(0, len(plan), WAVE), 1):
-        names = ", ".join(entry["seat"] for entry in plan[start:start + WAVE])
+    order = sorted(plan, key=lambda entry: (entry["number"], studios.index(entry["studio"])))
+    for number, start in enumerate(range(0, len(order), WAVE), 1):
+        names = ", ".join(entry["seat"] for entry in order[start:start + WAVE])
         print(f"wave {number}: {names}")
     print(
         f"agents: {len(plan)} reviewers in {len(studios)} studios, at most {len(plan)} reruns, "
@@ -163,8 +167,11 @@ def seat_status(replies: Path, seat: str, fired: List[str]) -> str:
         return "fired"
     if not (replies / f"{seat}.md").is_file():
         return "out"
-    data, problem = swarm.read_reply(replies, seat)
-    return "back" if data is not None else f"back, unreadable ({problem})"
+    try:
+        data, _ = swarm.read_reply(replies, seat)
+    except (UnicodeDecodeError, OSError):
+        data = None
+    return "back" if data is not None else "back, unreadable"
 
 
 def cmd_board(args: argparse.Namespace) -> int:
@@ -178,7 +185,7 @@ def cmd_board(args: argparse.Namespace) -> int:
         cells = []
         for entry in (e for e in state["seats"] if e["studio"] == studio):
             status = seat_status(replies, entry["seat"], fired)
-            key = "unreadable" if status.startswith("back, unreadable") else status
+            key = "unreadable" if status == "back, unreadable" else status
             totals[key] += 1
             cells.append(f"{entry['number']}:{status}")
         print(f"- {studio}: {'; '.join(cells)}")
@@ -196,11 +203,16 @@ def cmd_fire(args: argparse.Namespace) -> int:
     seats = {entry["seat"] for entry in state["seats"]}
     if args.seat not in seats:
         raise UsageError(f"--seat {args.seat!r} is not a seat of this zerg; board lists them")
+    verdicts = base / "verdicts"
+    if verdicts.is_dir() and any(verdicts.glob("*.md")):
+        raise SystemExit("zerg: the verifiers already answered; fire a seat before the verifiers start")
     folder = base / "fired"
     folder.mkdir(exist_ok=True)
     (folder / f"{args.seat}.txt").write_text("fired\n", encoding="utf-8")
     reply = base / "replies" / f"{args.seat}.md"
-    print(f"fired: {args.seat}; its reply is left out of check" + (" (a reply was already there)" if reply.exists() else ""))
+    print(f"fired: {args.seat}; its reply is left out of the next check" + (" (a reply was already there)" if reply.exists() else ""))
+    if (base / "findings.json").exists():
+        print("stage: check already ran. Run check again before the verifiers start.")
     print("stage: stop that agent if it still runs. Its seat is not rerun.")
     return 0
 
@@ -226,18 +238,32 @@ def cmd_check(args: argparse.Namespace) -> int:
     swarm.lens_list = lambda raw: swarm.names(raw, "--seats")
     try:
         namespace = argparse.Namespace(lenses=",".join(seats), root=Path(state["root"]), dir=args.dir)
-        code = swarm.cmd_check(namespace)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = swarm.cmd_check(namespace)
     finally:
         swarm.lens_list = original
     groups = list((base / "verify").glob("G*.txt"))
-    if code == 0 and len(groups) > VERIFY_ASK:
-        print(f"stage: {len(groups)} verifiers is more than {VERIFY_ASK}. Say the exact number in bold and wait for a new go.")
+    ask = code == 0 and len(groups) > VERIFY_ASK
+    for line in out.getvalue().splitlines():
+        if ask and line.startswith("stage:"):
+            continue
+        print(line)
+    if ask:
+        print(f"stage: {len(groups)} verifiers is more than {VERIFY_ASK}. Start none yet.")
+        print("stage: end your turn with the exact number in bold and wait for a new go. Then start them in waves of at most 10.")
     return code
 
 
 def cmd_report(args: argparse.Namespace) -> int:
     load_state(args.dir)
     base = args.dir.resolve()
+    findings = base / "findings.json"
+    if findings.is_file():
+        checked = {row["lens"] for row in json.loads(findings.read_text(encoding="utf-8")).get("lenses", [])}
+        late = [seat for seat in fired_seats(base) if seat in checked]
+        if late:
+            raise SystemExit(f"zerg: {late[0]} was fired after the check; run check again, then verify, then report")
     code = swarm.cmd_report(argparse.Namespace(dir=args.dir))
     print(f"fired: {', '.join(fired_seats(base)) or 'none'}")
     return code
