@@ -277,6 +277,7 @@ These are orders to the model, not a guarantee. But he listens. Mostly because w
 - "Swarm it" is a bit. No agents start and no money burns unless you clearly ask. The council, `/swarm-it:swarm`, `/swarm-it:zerg` and `/swarm-it:hill-climb` are the real ones: they say the agent count first and wait for your go, unless you already said go.
 - Commits, pull requests and messages to other people stay in normal words.
 - Security warning, possible data loss, a question that needs your yes? He drops the voice and talks like an adult. It's creepy.
+- You don't get it? Say so. He drops the jokes and says it again in simple words. The facts never hide inside a joke.
 - He yells at himself, the agents and the code. Never at you. You're the co-op partner. We love you.
 
 ## The serious guy talks now
